@@ -34,11 +34,8 @@
   #problem { background: var(--amber-bg); color: var(--amber); padding: 12px 16px; border-radius: 8px; margin-top: 18px; font-weight: 500; }
   #resume { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--white); padding: 12px 16px; border-radius: 8px; margin-top: 18px; }
   #resume span { flex: 1 1 260px; }
-  code { background: var(--mist); padding: 2px 6px; border-radius: 4px; font-size: 15px; overflow-wrap: anywhere; }
   #setup { background: var(--white); border-radius: 14px; padding: 26px 30px; margin-top: 24px; max-width: 720px; }
-  #setup ol { padding-left: 24px; margin-top: 14px; display: grid; gap: 16px; }
-  #setup li::marker { font-weight: 700; }
-  #setup button { margin-top: 8px; }
+  #setup button { margin-top: 16px; }
 
   #times { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
   #times input[type=number] { width: 72px; }
@@ -96,18 +93,8 @@
 
 <section id="setup" hidden>
   <h2 style="margin-top:0">Connect your channel</h2>
-  <p>Google asks for a free ID of your own before a page can upload for you. You create it once.</p>
-  <ol>
-    <li>Open <a href="https://console.cloud.google.com/auth/overview/personal" target="_blank" rel="noopener">Google's personal setup page</a>
-      with the Google account that owns your channel. Create the project and choose <b>Web application</b>.</li>
-    <li>Add <code id="origin"></code> under <b>Authorized JavaScript origins</b>. If you aren't asked for it, finish, then open your ID on the
-      <a href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Clients page</a> and add it there.</li>
-    <li>Open the <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API page</a>,
-      check that the same project is selected at the top, and press <b>Enable</b>.</li>
-    <li><label for="client">Paste the client ID here. Leave the client secret out, this page never needs it.</label>
-      <input id="client" autocomplete="off" spellcheck="false" placeholder="ends in .apps.googleusercontent.com" style="margin-top:8px">
-      <button id="connect" class="main">Connect YouTube</button></li>
-  </ol>
+  <p>Sign in with the Google account that owns your channel, and allow access to YouTube.</p>
+  <button id="connect" class="main">Connect YouTube</button>
 </section>
 
 <main id="planner" hidden>
@@ -137,7 +124,7 @@
 
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script>
-const CLIENT_ID = '' // public by design; fill it in and no device has to paste it
+const CLIENT_ID = '716850236213-liad4i3m7q1ineo6t2mbqsl1ijjlv5e3.apps.googleusercontent.com' // public by design, there is no secret
 const API = 'https://www.googleapis.com'
 const SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl' // the one scope that also covers captions
 const ACTIVE = ['queued', 'uploading', 'finishing']
@@ -264,13 +251,11 @@ async function listing(path, params) {
   return items
 }
 
-const clientId = () => CLIENT_ID || stored('client') || ''
-
 // Google only opens its window straight from a click, so call this first in a click handler.
 const askGoogle = prompt => new Promise((ok, no) => {
   if (!window.google?.accounts?.oauth2) return no(Error("Google's sign-in could not load. Check the connection or an ad blocker, then reload."))
   google.accounts.oauth2.initTokenClient({
-    client_id: clientId(), scope: SCOPE,
+    client_id: CLIENT_ID, scope: SCOPE,
     callback: r => {
       if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return no(Error('YouTube was not connected, because access was not allowed.'))
       access = { token: r.access_token, until: Date.now() + (r.expires_in - 120) * 1000 }
@@ -713,13 +698,7 @@ $('add').onclick = e => press(e.target, async () => {
   }
   pump()
 })
-$('connect').onclick = e => press(e.target, async () => {
-  const id = $('client').value.trim()
-  if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id)) throw Error('Paste the whole client ID. It ends in .apps.googleusercontent.com.')
-  store('client', id)
-  await signIn()
-})
-$('resume').lastChild.onclick = e => press(e.target, () => signIn())
+$('connect').onclick = $('resume').lastChild.onclick = e => press(e.target, () => signIn())
 $('switch').onclick = e => press(e.target, async () => {
   if (jobs.some(isActive)) throw Error('Let the uploads finish, or cancel them, before switching channel.')
   await signIn('select_account')
@@ -729,8 +708,6 @@ addEventListener('online', () => { for (const j of jobs) j.retryAt = 0; pump() }
 addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); pump() } })
 addEventListener('beforeunload', e => { if (jobs.some(j => isActive(j) && (files.has(j.id) || j.video_id))) e.preventDefault() })
 
-$('origin').textContent = location.origin
-$('client').value = clientId()
 // Two open tabs would overwrite each other's list, so only the first one works.
 navigator.locks.request('youtube-scheduler', { ifAvailable: true }, lock => {
   if (!lock) return complain('The scheduler is already open in another tab. Close that one and reload this page.')
