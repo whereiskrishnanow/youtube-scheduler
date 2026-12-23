@@ -35,3 +35,12 @@ assert.deepEqual(full.brandPartner, { channelHandle: '@x' })
 assert.deepEqual(full.localizations, { te: { title: 'T', description: 'D' } })
 assert.deepEqual(full.recordingDetails, { recordingDate: '2026-12-01T00:00:00Z', locationDescription: 'Hyderabad', location: { latitude: 17.4, longitude: 78.5 } })
 console.log('ok')
+
+const { tidy } = new Function(rules + '; return { tidy }')()
+const written = tidy({ titles: ['A <b>', 'A b', ' ', 'x'.repeat(120)], description: ' Hi <3 ', tags: ['#toys', 'toys', 'soft, toys', ...Array(80).fill().map((_, i) => 'long tag ' + i)], category: 'Music', moments: ['01:05', '0:07', 'soon'] }, [['10', 'Music']])
+assert.deepEqual(written.titles, ['A b', 'x'.repeat(100)])
+assert.deepEqual([written.description, written.categoryId, written.moments], ['Hi 3', '10', [65, 7]])
+assert.ok(written.tags.startsWith('toys, soft toys, long tag 0'))
+assert.deepEqual(check(job({ tags: written.tags, title: written.titles[1], description: written.description }), files), []) // what the AI writes always passes
+assert.throws(() => tidy({ titles: [] }, []))
+console.log('ok')

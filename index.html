@@ -15,7 +15,7 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0 auto; max-width: 1040px; padding: 28px 20px 80px; }
-  h1, h2, h3, p, ol, fieldset, legend { margin: 0; padding: 0; border: 0; }
+  h1, h2, p, ol, fieldset, legend { margin: 0; padding: 0; border: 0; }
   h1 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
   h2 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
   a { color: var(--berry); }
@@ -23,11 +23,13 @@
 
   header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   header h1 { flex: 1 1 260px; }
-  button, .button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--moss);
+  button, .button { font: inherit; font-weight: 600; padding: 9px 15px; border-radius: 8px; border: 1px solid var(--moss);
     background: var(--white); color: var(--pine); cursor: pointer; text-decoration: none; display: inline-block; }
   button:hover, .button:hover { background: var(--mist); }
   button.main { background: var(--berry); border-color: var(--berry); color: var(--white); }
   button.main:hover { background: var(--berry-dark); }
+  button.write { background: var(--pine); border-color: var(--pine); color: var(--white); }
+  button.write:hover { background: #24503f; }
   button.plain { border-color: transparent; background: none; text-decoration: underline; padding-inline: 6px; }
   button:disabled { opacity: .55; cursor: default; }
 
@@ -36,10 +38,11 @@
   #resume span { flex: 1 1 260px; }
   #setup { background: var(--white); border-radius: 14px; padding: 26px 30px; margin-top: 24px; max-width: 720px; }
   #setup button { margin-top: 16px; }
-
-  #times { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-  #times input[type=number] { width: 72px; }
-  #empty { padding: 40px 0; color: var(--moss); max-width: 52ch; }
+  #drop { display: block; width: 100%; margin-top: 24px; padding: 64px 20px; border: 2px dashed var(--moss); border-radius: 14px; font-weight: 400; color: var(--moss); }
+  #drop b { display: block; font-size: 24px; color: var(--berry); }
+  #many { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  #many input, #many select { width: auto; }
+  #many .push { margin-left: auto; }
 
   .list { list-style: none; display: grid; gap: 2px; border-radius: 14px; overflow: hidden; }
   .job { background: var(--white); }
@@ -55,30 +58,49 @@
   progress { width: 100%; height: 8px; accent-color: var(--berry); margin-top: 6px; display: block; }
   .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 
-  form { border-top: 1px solid var(--line); padding: 20px; display: grid; gap: 26px; }
-  legend, summary { font-weight: 700; font-size: 17px; }
-  legend { margin-bottom: 10px; }
+  form { border-top: 1px solid var(--line); padding: 20px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .watch, .fields { display: grid; gap: 12px; }
+  .fields { gap: 18px; }
+  .player { width: 100%; max-height: 440px; background: var(--pine); border-radius: 8px; display: block; }
+  .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .frames:empty { display: none; }
+  .frames button { padding: 0; border: 3px solid transparent; border-radius: 8px; overflow: hidden; background: var(--mist); }
+  .frames button[aria-pressed=true] { border-color: var(--berry); }
+  .frames img { width: 100%; display: block; }
+  .ai { background: var(--mist); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
+  .say { flex: 1 1 200px; }
+  .key { display: grid; gap: 8px; }
+  .key input { flex: 1 1 200px; width: auto; }
+  .ideas { display: grid; gap: 6px; justify-items: start; margin-top: -8px; }
+  .ideas:empty { display: none; }
+  .ideas button { font-weight: 500; text-align: left; padding: 6px 12px; }
+  .ideas button[aria-pressed=true] { border-color: var(--berry); box-shadow: inset 0 0 0 1px var(--berry); }
+  legend, summary { font-weight: 500; }
   summary { cursor: pointer; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 20px; }
+  .label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .label button { padding: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 20px; }
   .wide { grid-column: 1 / -1; }
-  label.field { display: grid; gap: 4px; font-weight: 500; align-content: start; }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 500; align-content: start; }
   .hint { color: var(--moss); font-size: 14px; font-weight: 400; }
-  input:not([type=checkbox], [type=radio]), select, textarea { font: inherit; color: inherit; width: 100%; padding: 8px 10px;
+  input:not([type=checkbox], [type=radio]), select, textarea { font: inherit; color: inherit; width: 100%; min-width: 0; padding: 8px 10px;
     border: 1px solid #83988f; border-radius: 6px; background: var(--white); }
-  #times input, #times select { width: auto; }
-  textarea { min-height: 130px; resize: vertical; }
+  textarea { min-height: 120px; resize: vertical; }
   input[type=checkbox], input[type=radio] { accent-color: var(--berry); width: 17px; height: 17px; margin: 0; flex: none; }
   .tick { display: flex; gap: 9px; align-items: center; padding: 3px 0; }
   .ticks { max-height: 170px; overflow: auto; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .extra { display: grid; grid-template-columns: 200px 1fr auto; gap: 8px; margin: 8px 0; align-items: start; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .extra { display: grid; grid-template-columns: 180px 1fr auto; gap: 8px; margin: 8px 0; align-items: start; }
   details > *:not(summary) { margin-top: 16px; }
 
-  @media (max-width: 720px) {
+  @media (max-width: 760px) {
     .top { grid-template-columns: 1fr 96px; gap: 10px 14px; }
     .top > .what, .top > .acts { grid-column: 1 / -1; }
     .acts { justify-content: flex-start; }
+    form { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .player { max-height: 56vh; }
     .extra { grid-template-columns: 1fr; }
+    #many .push { margin-left: 0; }
     #setup { padding: 20px; }
   }
 </style>
@@ -98,16 +120,14 @@
 </section>
 
 <main id="planner" hidden>
-  <p id="empty">No drafts yet. Press Add videos and pick as many as you like. Each one gets its own title, settings and publish time.</p>
+  <button id="drop" type="button"><b>Choose videos</b> or drop them here. You can pick several at once.</button>
   <section id="drafts-part" hidden>
     <h2>Drafts</h2>
-    <div id="times">
-      <label for="first">Set all times: first at</label> <input type="datetime-local" id="first">
-      <label for="gap">then every</label> <input type="number" id="gap" min="1" value="1">
-      <select id="unit" aria-label="Days or hours"><option value="days">days</option><option value="hours">hours</option></select>
-      <button id="fill">Set times</button>
-      <span style="flex:1"></span>
-      <button id="all" class="main"></button>
+    <div id="many" hidden>
+      <label for="gap">Publish one every</label>
+      <select id="gap"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">day</option><option value="48">2 days</option><option value="72">3 days</option><option value="168">week</option></select>
+      <label for="first">from</label> <input type="datetime-local" id="first">
+      <span class="row push"><button id="write-all" class="write">Write all</button><button id="all" class="main"></button></span>
     </div>
     <ol id="drafts" class="list"></ol>
   </section>
@@ -127,9 +147,13 @@
 const CLIENT_ID = '716850236213-liad4i3m7q1ineo6t2mbqsl1ijjlv5e3.apps.googleusercontent.com' // public by design, there is no secret
 const API = 'https://www.googleapis.com'
 const SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl' // the one scope that also covers captions
+const AI = 'https://generativelanguage.googleapis.com'
+const AI_MODEL = 'gemini-helium' // sees and hears video, and has a free plan
 const ACTIVE = ['queued', 'uploading', 'finishing']
 const LIMITS = ['quotaExceeded', 'dailyLimitExceeded', 'uploadLimitExceeded', 'rateLimitExceeded']
 const SETTINGS = ['categoryId', 'playlists', 'privacy', 'notify', 'kids', 'synthetic', 'paid', 'partner', 'language', 'audioLanguage', 'license', 'embeddable', 'stats']
+// What the next video starts with. Paid promotion and brand partner are left out: they are promises about one video.
+const REMEMBER = ['categoryId', 'playlists', 'notify', 'kids', 'synthetic', 'language', 'audioLanguage', 'license', 'embeddable', 'stats']
 const BLANK = {
   title: '', description: '', tags: '', categoryId: '22', playlists: [], thumbnail: null,
   privacy: 'schedule', publishAt: '', notify: true, kids: '', synthetic: false, paid: false, partner: '',
@@ -161,6 +185,8 @@ const find = id => jobs.find(j => j.id === id)
 
 /* rules:start */
 const tagList = j => j.tags.split(/[,\n]/).map(t => t.trim()).filter(Boolean)
+// YouTube counts the separators, and two quote marks around any tag with a space.
+const tagSize = tags => tags.reduce((n, t) => n + [...t].length + 1 + (t.includes(' ') ? 2 : 0), -1)
 const passed = j => j.privacy === 'schedule' && new Date(j.publishAt) <= new Date()
 
 // Everything that would make YouTube refuse the video, or publish it wrongly.
@@ -171,8 +197,7 @@ function check(j, files) {
   if (titles.some(t => long(t.trim(), 100))) p.push('Titles can have 100 characters at most.')
   if (texts.some(t => long(t, 5000))) p.push('Descriptions can have 5,000 characters at most.')
   if ([...titles, ...texts].some(t => /[<>]/.test(t))) p.push("Titles and descriptions can't contain < or >.")
-  // YouTube counts the separators, and two quote marks around any tag with a space.
-  if (tags.reduce((n, t) => n + [...t].length + 1 + (t.includes(' ') ? 2 : 0), -1) > 500) p.push('Tags can have 500 characters in total.')
+  if (tagSize(tags) > 500) p.push('Tags can have 500 characters in total.')
   if (!['yes', 'no'].includes(j.kids)) p.push('Choose whether it is made for kids.')
   if (j.privacy === 'schedule' && !j.publishAt) p.push('Pick a publish time.')
   else if (passed(j)) p.push('The publish time has already passed. Pick a later one.')
@@ -214,6 +239,20 @@ function metadata(j) {
   const partner = j.partner.trim()
   if (partner) body.brandPartner = { [/^UC.{22}$/.test(partner) ? 'channelId' : 'channelHandle']: partner }
   return body
+}
+
+// The AI's answer, cut down to what YouTube accepts.
+function tidy(raw, categories) {
+  const clean = (s, most) => [...String(s ?? '').replace(/[<>]/g, '').trim()].slice(0, most).join('')
+  const titles = [...new Set((raw.titles || []).map(t => clean(t, 100)).filter(Boolean))]
+  if (!titles.length) throw Error('The AI sent back nothing usable. Try again.')
+  const tags = []
+  for (const t of (raw.tags || []).map(t => clean(t, 100).replace(/[,#"]/g, '').trim()))
+    if (t && !tags.includes(t) && tagSize([...tags, t]) <= 500) tags.push(t)
+  return {
+    titles, description: clean(raw.description, 5000), tags: tags.join(', '), categoryId: categories.find(c => c[1] === raw.category)?.[0],
+    moments: (raw.moments || []).map(m => String(m).split(':').reduce((n, p) => n * 60 + Number(p), 0)).filter(Number.isFinite),
+  }
 }
 /* rules:end */
 
@@ -315,26 +354,29 @@ async function start(j) {
 
 const auth = () => signedIn() ? { Authorization: 'Bearer ' + access.token } : {} // the session address works on its own too
 
-function put(j, from) {
+// fetch can't report upload progress, so files go this way. Status 0 means the connection was lost.
+const transfer = (method, url, headers, body, progress, started) => new Promise((ok, no) => {
+  const x = new XMLHttpRequest()
+  x.open(method, url)
+  for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v)
+  x.upload.onprogress = e => progress(e.loaded)
+  x.onload = () => ok({ status: x.status, text: x.responseText })
+  x.onerror = () => ok({ status: 0, text: '' })
+  x.onabort = () => no(new Cancelled())
+  started?.(x)
+  x.send(body)
+})
+
+async function put(j, from) {
   const file = files.get(j.id)
-  return new Promise((ok, no) => {
-    const x = new XMLHttpRequest() // fetch can't report upload progress
-    sending = { id: j.id, x }
-    x.open('PUT', j.session)
-    for (const [k, v] of Object.entries(auth())) x.setRequestHeader(k, v)
-    x.setRequestHeader('Content-Range', `bytes ${from}-${file.size - 1}/${file.size}`)
-    x.upload.onprogress = e => { j.sent = Math.min(from + e.loaded, file.size); draw() }
-    x.onload = () => {
-      if (x.status === 200 || x.status === 201) return ok(JSON.parse(x.responseText).id)
-      // Browsers silently resend after a dropped connection, and that copy can be refused.
-      // So ask YouTube where it stands a few times before believing a refusal.
-      const answer = x.status === 308 ? lost(0) : refusal(x.status, x.responseText)
-      no(answer.wait || j.tries >= 3 ? answer : lost(j.tries))
-    }
-    x.onerror = () => no(lost(j.tries))
-    x.onabort = () => no(new Cancelled())
-    x.send(from ? file.slice(from) : file)
-  }).finally(() => { sending = null })
+  const r = await transfer('PUT', j.session, { ...auth(), 'Content-Range': `bytes ${from}-${file.size - 1}/${file.size}` }, from ? file.slice(from) : file,
+    sent => { j.sent = Math.min(from + sent, file.size); draw() }, x => { sending = { id: j.id, x } }).finally(() => { sending = null })
+  if (r.status === 200 || r.status === 201) return JSON.parse(r.text).id
+  if (!r.status) throw lost(j.tries)
+  // Browsers silently resend after a dropped connection, and that copy can be refused.
+  // So ask YouTube where it stands a few times before believing a refusal.
+  const answer = r.status === 308 ? lost(0) : refusal(r.status, r.text)
+  throw answer.wait || j.tries >= 3 ? answer : lost(j.tries)
 }
 
 async function upload(j) {
@@ -437,6 +479,128 @@ function keepAwake() {
   if (!needed && awake) awake.then(l => l?.release())
 }
 
+// --- writing from the video -----------------------------------------------
+
+const ai = new Map() // per draft: what the AI has and sent back, only while the page is open
+const wait = ms => new Promise(ok => setTimeout(ok, ms))
+const within = (ms, promise, message) => Promise.race([promise, wait(ms).then(() => { throw Error(message) })])
+const NO_PICTURE = "This browser can't show this video, so choose an image for the thumbnail instead."
+
+function aiRefusal(status, text) {
+  let e = {}
+  try { e = [].concat(JSON.parse(text))[0].error } catch {}
+  if (e.details?.some(d => d.reason === 'API_KEY_INVALID')) { store('ai-key', null); return Error("Google doesn't know that key. Copy it again and paste the whole key.") }
+  if (status === 401) return Error("Google doesn't accept this key yet. A new key can take a minute to start working, so try again shortly.")
+  if (status === 429) return Error("The AI's free limit is used up for now. Try again in a minute, or tomorrow if it keeps saying this.")
+  if (status >= 500) return Error("Google's AI is busy. Try again in a minute.")
+  return Object.assign(Error(e.message || `Google's AI answered with error ${status}.`), { gone: status === 403 || status === 404 })
+}
+async function gemini(method, path, body, headers) {
+  const r = await fetch(AI + path, { method, body: body && JSON.stringify(body), headers: { 'x-goog-api-key': stored('ai-key'), ...(body && { 'Content-Type': 'application/json' }), ...headers } })
+    .catch(() => { throw Error("Lost the connection to Google's AI. Try again.") })
+  if (!r.ok) throw aiRefusal(r.status, await r.text())
+  return r
+}
+
+async function sendToAi(file, say) {
+  if (file.size > 2 * 2 ** 30) throw Error('This video is over 2 GB, which is too big for the AI. You can still fill it in yourself.')
+  const type = { 'video/quicktime': 'video/mov', 'video/x-m4v': 'video/mp4', '': 'video/mp4' }[file.type] || file.type
+  const start = await gemini('POST', '/upload/v1beta/files', { file: { display_name: 'video' } }, {
+    'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start', 'X-Goog-Upload-Header-Content-Length': file.size, 'X-Goog-Upload-Header-Content-Type': type })
+  const r = await transfer('POST', start.headers.get('X-Goog-Upload-URL'), { 'X-Goog-Upload-Offset': 0, 'X-Goog-Upload-Command': 'upload, finalize' }, file,
+    sent => say(`Showing the video to the AI, ${Math.min(100, Math.floor(100 * sent / file.size))}%`))
+  if (!r.status) throw Error("Lost the connection to Google's AI. Try again.")
+  if (r.status !== 200) throw aiRefusal(r.status, r.text)
+  let sent = JSON.parse(r.text).file
+  for (let i = 0; sent.state === 'PROCESSING' && i < 200; i++) { say('Getting the video ready'); await wait(3000); sent = await (await gemini('GET', '/v1beta/' + sent.name)).json() }
+  if (sent.state !== 'ACTIVE') throw Error("Google's AI couldn't open this video. You can still fill it in yourself.")
+  return sent
+}
+
+async function askAi(j, sent, seconds, again) {
+  const list = { type: 'array', items: { type: 'string' } }
+  const about = stored('about')
+  const prompt = `Watch this whole video, picture and sound, then write its YouTube listing.
+- titles: 3 different titles, each under 70 characters, that say what really happens and make people curious. Never promise something the video doesn't show.
+- description: a first line that makes people want to watch, then 2 or 3 short sentences about the video, then a last line with 3 fitting hashtags.
+- tags: 8 to 15 phrases people would search for, without #.
+- category: the one that fits best.
+- moments: 3 times, as MM:SS, that would make the best thumbnails: sharp, bright, a clear face or action, no blur, and different from each other.
+Write in the language spoken in the video, or in English if nobody speaks. Use plain, natural words. Never use < or >.${about ? `\nThe channel owner says: ${about}` : ''}${again ? `\nThe owner did not pick this version, so write something clearly different.\nTitle: ${j.title}\nDescription: ${j.description}` : ''}`
+  const got = await (await gemini('POST', `/v1beta/models/${AI_MODEL}:generateContent`, {
+    contents: [{ role: 'user', parts: [{ fileData: { fileUri: sent.uri, mimeType: sent.mimeType } }, { text: prompt }] }],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseJsonSchema: {
+        type: 'object', required: ['titles', 'description', 'tags', 'category', 'moments'],
+        properties: { titles: list, description: { type: 'string' }, tags: list, category: { type: 'string', enum: options.categories.map(c => c[1]) }, moments: list },
+      },
+      ...(!(seconds < 1200) && { mediaResolution: 'MEDIA_RESOLUTION_LOW' }), // long videos only fit in low detail
+    },
+    store: false,
+  })).json()
+  const answer = got.candidates?.[0]
+  if (answer?.finishReason !== 'STOP') throw Error("The AI wouldn't write about this video. You can still fill it in yourself.")
+  try { return JSON.parse(answer.content.parts.filter(p => !p.thought).map(p => p.text || '').join('')) }
+  catch { throw Error('The AI sent back nothing usable. Try again.') }
+}
+
+const openVideo = file => within(10000, new Promise((ok, no) => {
+  const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src: URL.createObjectURL(file) })
+  v.onloadedmetadata = () => ok(v); v.onerror = () => no(Error(NO_PICTURE))
+}), NO_PICTURE)
+
+// The picture a video is showing right now, as an image file for the thumbnail.
+async function grab(video) {
+  if (!video.videoWidth) throw Error(NO_PICTURE)
+  const shrink = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight)), c = document.createElement('canvas')
+  c.width = video.videoWidth * shrink; c.height = video.videoHeight * shrink
+  c.getContext('2d').drawImage(video, 0, 0, c.width, c.height)
+  return keep(new File([await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92))], 'Moment from the video.jpg', { type: 'image/jpeg' }))
+}
+async function grabAt(video, seconds) {
+  await within(10000, new Promise(ok => { video.onseeked = ok; video.currentTime = Math.max(0, Math.min(seconds, video.duration - .1)) }), NO_PICTURE)
+  return grab(video)
+}
+
+const EVERYTHING = ['title', 'description', 'tags', 'categoryId']
+async function write(j, parts = EVERYTHING) {
+  if (!ai.has(j.id)) ai.set(j.id, {})
+  const s = ai.get(j.id), say = text => { s.say = text; showAi(j) }, all = parts === EVERYTHING
+  if (s.busy) return
+  if (!stored('ai-key')) { s.needsKey = true; showAi(j); return }
+  Object.assign(s, { busy: true, needsKey: false })
+  try {
+    const file = files.get(j.id)
+    if (!file) throw Error(`Pick ${j.file} again first, with Add videos.`)
+    say('Opening the video')
+    const video = await openVideo(file).catch(() => null)
+    s.sent ||= await sendToAi(file, say)
+    say('Watching your video. This can take a minute.')
+    const got = tidy(await askAi(j, s.sent, video?.duration, s.titles), options.categories)
+    if (!jobs.includes(j) || !canEdit(j)) return // scheduled or removed in the meantime
+    s.before = Object.fromEntries(parts.map(k => [k, j[k]]))
+    if (parts.includes('title')) s.titles = got.titles
+    const fresh = { ...got, title: got.titles[0], categoryId: got.categoryId || j.categoryId }
+    fill(j, Object.fromEntries(parts.map(k => [k, fresh[k]])))
+    say('Done. Read it through before you schedule.')
+    if (all && video) {
+      s.frames = []
+      for (const t of got.moments.slice(0, 3)) { s.frames.push(await grabAt(video, t)); showAi(j) }
+    }
+  } catch (e) {
+    if (e.gone) s.sent = null // Google only keeps the video for two days
+    s.needsKey = !stored('ai-key')
+    say(e.message)
+  } finally { s.busy = false; showAi(j) }
+}
+// Google deletes the video by itself after two days. This just doesn't wait for that.
+function forget(j) {
+  const s = ai.get(j.id)
+  if (s?.sent) gemini('DELETE', '/v1beta/' + s.sent.name).catch(() => {})
+  ai.delete(j.id)
+}
+
 // --- the page -------------------------------------------------------------
 
 function complain(message) { $('problem').textContent = message || ''; $('problem').hidden = !message }
@@ -458,6 +622,19 @@ function when(j) {
   if (!j.publishAt) return '<b>--:--</b><span>No time yet</span>'
   const d = new Date(j.publishAt)
   return `<b>${clock(d)}</b><span>${day(d)}</span>`
+}
+// The button says exactly what will happen.
+function goText(j) {
+  if (j.privacy === 'public') return 'Publish now'
+  if (j.privacy !== 'schedule') return `Upload as ${WORD[j.privacy].toLowerCase()}`
+  const d = new Date(j.publishAt)
+  return j.publishAt ? `Schedule for ${day(d)}, ${clock(d)}` : 'Schedule'
+}
+function moreText(j) {
+  const n = tagList(j).length, name = options.categories.find(c => c[0] === j.categoryId)?.[1]
+  const facts = [name, n && `${n} tag${n > 1 ? 's' : ''}`, j.playlists.length && `${j.playlists.length} playlist${j.playlists.length > 1 ? 's' : ''}`,
+    j.synthetic && 'AI content declared', j.paid && 'paid promotion', j.captions.length && 'captions', j.translations.length && 'translations']
+  return facts.filter(Boolean).join(', ')
 }
 function progressText(j) {
   if (isActive(j) && !j.video_id && !files.has(j.id)) return `Paused, because the page was closed. Press Add videos and pick ${j.file} again to continue`
@@ -483,82 +660,102 @@ const tick = (name, on, text, type = 'checkbox', value = '') =>
 
 function form(j) {
   return `<form hidden>
-  <fieldset><legend>Video</legend><div class="grid">
-    <label class="field wide">Title<input name="title" maxlength="100" value="${esc(j.title)}"></label>
-    <label class="field wide">Description<textarea name="description" maxlength="5000">${esc(j.description)}</textarea></label>
-    <label class="field wide"><span>Tags <span class="hint">separated by commas, 500 characters in total</span></span><input name="tags" value="${esc(j.tags)}"></label>
-    <label class="field">Category<select name="categoryId">${picks(options.categories, j.categoryId)}</select></label>
-    <div class="field"><b style="font-weight:500">Thumbnail</b> <span class="hint">Needs a <a href="https://www.youtube.com/verify" target="_blank" rel="noopener">phone-verified</a> channel. PNG or JPEG.</span>
-      <div class="row" style="margin-top:4px"><button type="button" data-do="thumbnail">${!j.thumbnail ? 'Choose thumbnail' : files.has(j.thumbnail.key) ? 'Change thumbnail' : 'Choose thumbnail again'}</button>
-      ${j.thumbnail ? '<button type="button" class="plain" data-do="nothumb">Remove</button>' : ''}</div></div>
-    <fieldset><legend style="font-size:16px;font-weight:500;margin-bottom:4px">Playlists</legend><div class="ticks">
-      ${options.playlists.map(([v, t]) => tick('playlists', j.playlists.includes(v), esc(t), 'checkbox', v)).join('') || '<span class="hint">This channel has no playlists.</span>'}</div></fieldset>
-  </div></fieldset>
-
-  <fieldset><legend>Publishing</legend><div class="grid">
-    <label class="field">Who can see it<select name="privacy">${picks([['schedule', 'Public at a set time'], ['public', 'Public as soon as it uploads'], ['unlisted', 'Unlisted'], ['private', 'Private']], j.privacy)}</select></label>
-    <label class="field" data-time ${j.privacy === 'schedule' ? '' : 'hidden'}>Publish time<input type="datetime-local" name="publishAt" value="${localValue(j.publishAt)}">
-      <span class="hint">${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)} time</span></label>
-    <div>${tick('notify', j.notify, 'Notify subscribers')}</div>
-  </div></fieldset>
-
-  <div class="grid">
-    <fieldset><legend>Is it made for kids?</legend>
-      ${tick('kids-' + j.id, j.kids === 'yes', 'Yes, it is made for kids', 'radio', 'yes')}
-      ${tick('kids-' + j.id, j.kids === 'no', 'No, it is not made for kids', 'radio', 'no')}</fieldset>
-    <fieldset><legend>Declarations</legend>
-      ${tick('synthetic', j.synthetic, 'Has realistic altered or AI-made content')}
-      ${tick('paid', j.paid, 'Has a paid promotion')}</fieldset>
+  <div class="watch">
+    ${files.has(j.id) ? `<video class="player" controls playsinline preload="metadata" src="${picture(j.id)}"></video>
+      <button type="button" data-do="frame">Use this moment as thumbnail</button>` : `<p>To see this video here, press Add videos and pick <b>${esc(j.file)}</b> again.</p>`}
+    <div class="frames"></div>
+    <div class="row"><button type="button" class="plain" data-do="thumbnail">${j.thumbnail && !files.has(j.thumbnail.key) ? 'Choose the thumbnail again' : 'Choose an image instead'}</button>
+      ${j.thumbnail ? '<button type="button" class="plain" data-do="nothumb">Remove thumbnail</button>' : ''}</div>
   </div>
-
-  <details><summary>More settings</summary>
-    <div class="grid">
-      <label class="field">Title and description language<select name="language">${picks(options.languages, j.language, 'Not set')}</select></label>
-      <label class="field">Video language<select name="audioLanguage">${picks(options.languages, j.audioLanguage, 'Not set')}</select></label>
-      <label class="field">License<select name="license">${picks([['youtube', 'Standard YouTube License'], ['creativeCommon', 'Creative Commons']], j.license)}</select></label>
-      <label class="field">Brand partner <input name="partner" value="${esc(j.partner)}" placeholder="@handle or channel ID"></label>
-      <label class="field">Recording date<input type="date" name="recordingDate" value="${esc(j.recordingDate)}"></label>
-      <label class="field">Recording place<input name="place" value="${esc(j.place)}"></label>
-      <label class="field">Latitude<input name="latitude" inputmode="decimal" value="${esc(j.latitude)}"></label>
-      <label class="field">Longitude<input name="longitude" inputmode="decimal" value="${esc(j.longitude)}"></label>
-      <div>${tick('embeddable', j.embeddable, 'Allow embedding on other sites')}${tick('stats', j.stats, 'Show extended statistics publicly')}</div>
+  <div class="fields">
+    <div class="ai">
+      <div class="row"><button type="button" class="write" data-do="write">Write it for me</button>
+        <span class="say" role="status"></span><button type="button" class="plain" data-do="undo" hidden>Undo</button></div>
+      <div class="key" hidden>
+        <p><b>First, get your free key.</b> Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, press <b>Create API key</b>, copy the key and paste it here.</p>
+        <div class="row"><input type="password" data-key autocomplete="off" aria-label="Google AI key" placeholder="Paste your key"><button type="button" class="write" data-do="savekey">Save and write</button></div>
+        <p class="hint">The key stays on this device. On the free plan, Google may use what you send to improve its products.</p>
+      </div>
+      <input data-about aria-label="Anything the AI should know" placeholder="Anything it should know? Names, style, links (optional)" value="${esc(stored('about') || '')}">
     </div>
-    <div><b>Caption files</b>
-      ${j.captions.map((c, i) => `<div class="extra" data-caption="${esc(c.key)}">
-        <select data-k="language" aria-label="Caption language">${picks(options.languages, c.language, 'Language')}</select>
-        <input data-k="name" aria-label="Caption track name" placeholder="Track name (optional)" value="${esc(c.name)}" maxlength="150">
-        <button type="button" data-do="drop">Remove</button><span class="hint wide">${esc(c.file)}</span></div>`).join('')}
-      <div style="margin-top:8px"><button type="button" data-do="captions">Add caption file</button></div></div>
-    <div><b>Translations</b> <span class="hint">of the title and description</span>
-      ${j.translations.map(t => `<div class="extra" data-translation>
-        <select data-k="language" aria-label="Translation language">${picks(options.languages, t.language, 'Language')}</select>
-        <div style="display:grid;gap:6px"><input data-k="title" aria-label="Translated title" placeholder="Title" maxlength="100" value="${esc(t.title)}">
-        <textarea data-k="description" aria-label="Translated description" placeholder="Description" maxlength="5000" style="min-height:70px">${esc(t.description)}</textarea></div>
-        <button type="button" data-do="drop">Remove</button></div>`).join('')}
-      <div style="margin-top:8px"><button type="button" data-do="translate">Add translation</button></div></div>
-  </details>
-  <div class="row"><button type="button" data-do="copy">Copy these settings to all drafts</button>
-    <span class="hint">Copies everything except the title, description, tags, thumbnail, publish time and the recording, caption and translation details.</span></div>
+    <div class="field"><div class="label"><label for="t-${j.id}">Title</label><button type="button" class="plain" data-do="again" data-part="title" hidden>New ideas</button></div>
+      <input id="t-${j.id}" name="title" maxlength="100" value="${esc(j.title)}"></div>
+    <div class="ideas"></div>
+    <div class="field"><div class="label"><label for="d-${j.id}">Description</label><button type="button" class="plain" data-do="again" data-part="description" hidden>Write another</button></div>
+      <textarea id="d-${j.id}" name="description" maxlength="5000">${esc(j.description)}</textarea></div>
+    <div class="grid">
+      <label class="field">Publish<select name="privacy">${picks([['schedule', 'At a set time'], ['public', 'Right away'], ['unlisted', 'Unlisted, only with the link'], ['private', 'Private, only you']], j.privacy)}</select></label>
+      <label class="field" data-time>Date and time<input type="datetime-local" name="publishAt" value="${localValue(j.publishAt)}"></label>
+    </div>
+    <fieldset><legend>Is it made for kids?</legend><div class="row">
+      ${tick('kids-' + j.id, j.kids === 'yes', 'Yes', 'radio', 'yes')}${tick('kids-' + j.id, j.kids === 'no', 'No', 'radio', 'no')}</div></fieldset>
+    <details><summary>More options <span class="hint" data-more></span></summary>
+      <div class="grid">
+        <label class="field wide">Tags, separated by commas<input name="tags" value="${esc(j.tags)}"></label>
+        <label class="field">Category<select name="categoryId">${picks(options.categories, j.categoryId)}</select></label>
+        <fieldset><legend>Playlists</legend><div class="ticks">
+          ${options.playlists.map(([v, t]) => tick('playlists', j.playlists.includes(v), esc(t), 'checkbox', v)).join('') || '<span class="hint">This channel has no playlists.</span>'}</div></fieldset>
+        <div class="wide">${tick('notify', j.notify, 'Notify subscribers')}
+          ${tick('synthetic', j.synthetic, 'Has realistic altered or AI-made content')}
+          ${tick('paid', j.paid, 'Has a paid promotion')}
+          ${tick('embeddable', j.embeddable, 'Allow embedding on other sites')}
+          ${tick('stats', j.stats, 'Show extended statistics publicly')}</div>
+        <label class="field">Title and description language<select name="language">${picks(options.languages, j.language, 'Not set')}</select></label>
+        <label class="field">Video language<select name="audioLanguage">${picks(options.languages, j.audioLanguage, 'Not set')}</select></label>
+        <label class="field">License<select name="license">${picks([['youtube', 'Standard YouTube License'], ['creativeCommon', 'Creative Commons']], j.license)}</select></label>
+        <label class="field">Brand partner<input name="partner" value="${esc(j.partner)}" placeholder="@handle or channel ID"></label>
+        <label class="field">Recording date<input type="date" name="recordingDate" value="${esc(j.recordingDate)}"></label>
+        <label class="field">Recording place<input name="place" value="${esc(j.place)}"></label>
+        <label class="field">Latitude<input name="latitude" inputmode="decimal" value="${esc(j.latitude)}"></label>
+        <label class="field">Longitude<input name="longitude" inputmode="decimal" value="${esc(j.longitude)}"></label>
+      </div>
+      <div>Caption files
+        ${j.captions.map(c => `<div class="extra" data-caption="${esc(c.key)}">
+          <select data-k="language" aria-label="Caption language">${picks(options.languages, c.language, 'Language')}</select>
+          <input data-k="name" aria-label="Caption track name" placeholder="Track name (optional)" value="${esc(c.name)}" maxlength="150">
+          <button type="button" data-do="drop">Remove</button><span class="hint wide">${esc(c.file)}</span></div>`).join('')}
+        <div style="margin-top:8px"><button type="button" data-do="captions">Add caption file</button></div></div>
+      <div>Translations of the title and description
+        ${j.translations.map(t => `<div class="extra" data-translation>
+          <select data-k="language" aria-label="Translation language">${picks(options.languages, t.language, 'Language')}</select>
+          <div style="display:grid;gap:6px"><input data-k="title" aria-label="Translated title" placeholder="Title" maxlength="100" value="${esc(t.title)}">
+          <textarea data-k="description" aria-label="Translated description" placeholder="Description" maxlength="5000" style="min-height:70px">${esc(t.description)}</textarea></div>
+          <button type="button" data-do="drop">Remove</button></div>`).join('')}
+        <div style="margin-top:8px"><button type="button" data-do="translate">Add translation</button></div></div>
+      <div class="row"><button type="button" class="plain" data-do="copy">Use these options for all drafts</button><button type="button" class="plain" data-do="newkey">Change the AI key</button></div>
+    </details>
+    <div class="row"><button type="button" class="main" data-do="queue"></button><button type="button" class="plain" data-do="remove">Remove</button></div>
+  </div>
 </form>`
 }
 
-
-function card(j, open) {
+function card(j) {
   const li = document.createElement('li')
   li.className = 'job'; li.id = 'job-' + j.id; li.dataset.status = j.status
-  const acts = canEdit(j)
-    ? `<button data-do="edit" aria-expanded="false">Edit</button><button data-do="queue">${j.privacy === 'schedule' ? 'Schedule' : 'Upload now'}</button><button class="plain" data-do="remove">Remove</button>`
+  const acts = canEdit(j) ? '<button data-do="edit" aria-expanded="false">Open</button>'
     : j.status === 'error' ? `${studio(j.video_id)}<button data-do="queue">Try again</button><button class="plain" data-do="remove">Remove</button>`
     : j.status === 'done' ? `${studio(j.video_id)}<button class="plain" data-do="remove">Remove from list</button>`
     : j.video_id ? studio(j.video_id) : '<button data-do="cancel">Cancel</button>'
-  li.innerHTML = `<div class="top"><div class="when">${when(j)}</div>
-    ${j.thumbnail && files.has(j.thumbnail.key) ? `<img class="art" alt="" src="${picture(j.thumbnail.key)}">` : '<span class="art"></span>'}
-    <div class="what"><p class="name">${esc(j.title) || 'Untitled'}</p><p class="file"></p><p class="note" role="status"></p>
+  const art = j.thumbnail && files.has(j.thumbnail.key) ? `<img class="art" alt="" src="${picture(j.thumbnail.key)}">`
+    : files.has(j.id) ? `<video class="art" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true" src="${picture(j.id)}#t=0.5"></video>` : '<span class="art"></span>'
+  li.innerHTML = `<div class="top"><div class="when"></div>${art}
+    <div class="what"><p class="name"></p><p class="file"></p><p class="note" role="status"></p>
     ${j.status === 'uploading' ? '<progress max="100" aria-label="Upload progress"></progress>' : ''}</div>
     <div class="acts">${acts}</div></div>${canEdit(j) ? form(j) : ''}`
-  if (open) toggle(li, true)
+  label(li, j)
   refresh(li, j)
   return li
+}
+// The parts of a card that repeat what is in the fields.
+function label(li, j) {
+  li.querySelector('.when').innerHTML = when(j)
+  li.querySelector('.name').textContent = j.title || 'Untitled'
+  const f = li.querySelector('form')
+  if (!f) return
+  f.querySelector('[data-do=queue]').textContent = goText(j)
+  f.querySelector('[data-more]').textContent = moreText(j)
+  f.querySelector('[data-time]').hidden = j.privacy !== 'schedule'
+  for (const b of f.querySelectorAll('[data-idea]')) b.setAttribute('aria-pressed', b.textContent === j.title)
 }
 function refresh(li, j) {
   li.querySelector('.file').textContent = progressText(j)
@@ -567,30 +764,59 @@ function refresh(li, j) {
   const bar = li.querySelector('progress')
   if (bar) bar.value = 100 * j.sent / j.bytes
 }
-function toggle(li, open) {
-  li.querySelector('form').hidden = !open
-  const b = li.querySelector('[data-do=edit]')
-  b.textContent = open ? 'Close' : 'Edit'; b.setAttribute('aria-expanded', open)
+function showAi(j) {
+  const f = $('job-' + j.id)?.querySelector('form'), s = ai.get(j.id) || {}
+  if (!f) return
+  const say = s.say || 'Watches the video, then fills in the title, description and tags.'
+  if (f.querySelector('.say').textContent !== say) f.querySelector('.say').textContent = say
+  f.querySelector('[data-do=write]').disabled = !!s.busy
+  f.querySelector('[data-do=undo]').hidden = s.busy || !s.before
+  f.querySelector('.key').hidden = !s.needsKey
+  for (const b of f.querySelectorAll('[data-do=again]')) { b.hidden = !s.titles; b.disabled = !!s.busy }
+  f.querySelector('.ideas').innerHTML = (s.titles || []).map(t => `<button type="button" data-do="idea" data-idea>${esc(t)}</button>`).join('')
+  f.querySelector('.frames').innerHTML = (s.frames || []).map((t, i) => `<button type="button" data-do="pickframe" data-frame="${i}" aria-pressed="${j.thumbnail?.key === t.key}"><img alt="Thumbnail idea ${i + 1}" src="${picture(t.key)}"></button>`).join('')
+  label($('job-' + j.id), j)
+}
+// Puts new values into a draft and its open form, without rebuilding it.
+function fill(j, fields) {
+  change(j, { ...fields, note: '' })
+  const li = $('job-' + j.id)
+  for (const k in fields) { const e = li.querySelector(`[name=${k}]`); if (e) e.value = k === 'publishAt' ? localValue(j[k]) : j[k] }
+  label(li, j)
+}
+// One draft is open at a time. (Not called open: Google's sign-in needs the browser's own window.open.)
+function expand(j, on = true) {
+  for (const li of $('drafts').children) {
+    const f = li.querySelector('form'), b = li.querySelector('[data-do=edit]'), show = on && li.id === 'job-' + j?.id
+    if (!f || f.hidden === !show) continue
+    f.hidden = !show
+    if (!show) f.querySelector('.player')?.pause()
+    b.textContent = show ? 'Close' : 'Open'; b.setAttribute('aria-expanded', show)
+  }
 }
 function redraw(j) {
-  const old = $('job-' + j.id), more = old.querySelector('details')?.open
-  const li = card(j, old.querySelector('form')?.hidden === false)
+  const old = $('job-' + j.id), more = old.querySelector('details')?.open, was = old.querySelector('form')?.hidden === false
+  const li = card(j), player = old.querySelector('.player')
+  if (player && li.querySelector('.player')) li.querySelector('.player').replaceWith(player) // keeps its place in the video
   if (more && li.querySelector('details')) li.querySelector('details').open = true
   old.replaceWith(li)
+  showAi(j)
+  if (was) expand(j)
 }
 
 function draw() {
   $('setup').hidden = !!options
-  $('planner').hidden = $('add').hidden = $('switch').hidden = !options
+  $('planner').hidden = $('switch').hidden = !options
   if (!options) return
   $('channel').textContent = options.title
   const drafts = jobs.filter(isDraft)
   const sent = jobs.filter(j => !isDraft(j)).sort((a, b) => a.publishAt.localeCompare(b.publishAt))
   for (const [list, box] of [[drafts, $('drafts')], [sent, $('sent')]]) {
     list.forEach((j, i) => {
-      let li = $('job-' + j.id)
-      if (!li || li.dataset.status !== j.status || li.parentNode !== box) { li?.remove(); li = card(j) } else refresh(li, j)
+      let li = $('job-' + j.id), fresh = !li || li.dataset.status !== j.status || li.parentNode !== box
+      if (fresh) { li?.remove(); li = card(j) } else refresh(li, j)
       if (box.children[i] !== li) box.insertBefore(li, box.children[i] || null)
+      if (fresh) showAi(j)
     })
     while (box.children.length > list.length) box.lastChild.remove()
   }
@@ -598,17 +824,20 @@ function draw() {
   $('online').innerHTML = elsewhere.map(v => `<li class="job"><div class="top"><div class="when">${when({ privacy: 'schedule', publishAt: v.status.publishAt })}</div>
     <span class="art">${v.snippet.thumbnails?.medium ? `<img class="art" alt="" src="${esc(v.snippet.thumbnails.medium.url)}" onerror="this.remove()">` : ''}</span><div class="what"><p class="name">${esc(v.snippet.title)}</p></div>
     <div class="acts">${studio(v.id)}</div></div></li>`).join('')
-  $('empty').hidden = jobs.length > 0
+  $('drop').hidden = jobs.some(j => j.status !== 'done')
+  $('add').hidden = !$('drop').hidden
   $('drafts-part').hidden = !drafts.length
   $('sent-part').hidden = !sent.length
   $('online-part').hidden = !elsewhere.length
-  $('all').textContent = drafts.length === 1 ? 'Schedule this draft' : `Schedule all ${drafts.length} drafts`
+  $('many').hidden = drafts.length < 2
+  $('all').textContent = `Schedule all ${drafts.length}`
+  if (document.activeElement !== $('first')) $('first').value = localValue(drafts.find(j => j.privacy === 'schedule')?.publishAt)
   askToSignIn()
   keepAwake()
 }
 function askToSignIn() {
   $('resume').hidden = !options || signedIn()
-  const text = jobs.some(isActive) ? "Google's sign-in ran out. Sign in to finish your uploads." : 'Sign in to see what is scheduled and to upload.'
+  const text = jobs.some(isActive) ? "Google's sign-in ran out. Sign in to finish your uploads." : 'Sign in to see what is already scheduled.'
   if ($('resume').firstChild.textContent !== text) $('resume').firstChild.textContent = text // changing it makes screen readers speak
 }
 
@@ -629,12 +858,15 @@ function values(f) {
   return v
 }
 $('drafts').addEventListener('input', e => {
-  const li = e.target.closest('.job'), j = find(li.id.slice(4)), f = li.querySelector('form')
-  change(j, { ...values(f), note: '' })
-  li.querySelector('.when').innerHTML = when(j)
-  li.querySelector('.name').textContent = j.title || 'Untitled'
-  li.querySelector('[data-do=queue]').textContent = j.privacy === 'schedule' ? 'Schedule' : 'Upload now'
-  f.querySelector('[data-time]').hidden = j.privacy !== 'schedule'
+  if ('key' in e.target.dataset) return
+  if ('about' in e.target.dataset) {
+    store('about', e.target.value.trim())
+    for (const i of document.querySelectorAll('[data-about]')) if (i !== e.target) i.value = e.target.value
+    return
+  }
+  const li = e.target.closest('.job'), j = find(li.id.slice(4))
+  change(j, { ...values(li.querySelector('form')), note: '' })
+  label(li, j)
 })
 $('drafts').addEventListener('submit', e => e.preventDefault())
 
@@ -646,58 +878,99 @@ const pick = (accept, multiple) => new Promise(ok => {
 })
 function keep(file) { const key = crypto.randomUUID(); files.set(key, file); return { key, file: file.name } }
 
+// The next free time: one gap after the last video, at the same hour. The first one goes out tomorrow at 18:00.
+const gap = () => Number(stored('gap')) || 24
+function nextTime() {
+  const taken = [...jobs.filter(j => j.privacy === 'schedule' && j.publishAt).map(j => j.publishAt), ...online.map(v => v.status.publishAt)].sort()
+  const d = taken.length ? new Date(taken.at(-1)) : new Date(new Date().setHours(18, 0, 0, 0))
+  do d.setHours(d.getHours() + gap()); while (d < Date.now() + 36e5)
+  return d.toISOString()
+}
+function addVideos(list) {
+  let first = null
+  for (const f of list) {
+    const waiting = jobs.find(j => !j.video_id && !files.has(j.id) && j.file === f.name && (j.bytes === f.size || !j.session))
+    const last = stored('last') || {}
+    const j = waiting || {
+      ...structuredClone(BLANK), ...last, playlists: (last.playlists || []).filter(p => options.playlists.some(o => o[0] === p)),
+      publishAt: nextTime(), id: crypto.randomUUID(), file: f.name, bytes: f.size, title: f.name.replace(/\.[^.]*$/, '').slice(0, 100),
+    }
+    files.set(j.id, f)
+    if (!waiting) jobs.push(j)
+    change(j, { note: '', retryAt: 0, bytes: f.size })
+    if (waiting) redraw(j)
+    if (canEdit(j)) first ||= j
+  }
+  if (first) expand(first)
+  pump()
+}
+
 async function queue(list) {
   if (!signedIn()) await signIn()
   let first = null
   for (const j of list.filter(isDraft)) {
     const problems = j.video_id ? [] : check(j, files)
-    if (problems.length) { change(j, { note: problems.join(' ') }); first ||= j }
-    else change(j, { status: 'queued', session: '', note: '', tries: 0, retryAt: 0, sent: 0 })
+    if (problems.length) { change(j, { note: problems.join(' ') }); first ||= j; continue }
+    if (!j.video_id) store('last', Object.fromEntries(REMEMBER.map(k => [k, j[k]])))
+    forget(j)
+    change(j, { status: 'queued', session: '', note: '', tries: 0, retryAt: 0, sent: 0 })
   }
-  if (first) toggle($('job-' + first.id), true)
+  expand(first || jobs.find(canEdit))
+  if (first) $('job-' + first.id).scrollIntoView({ block: 'nearest' })
   pump()
 }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]')
   if (!b) return
-  const li = b.closest('.job'), j = find(li.id.slice(4)), what = b.dataset.do
-  if (what === 'edit') return toggle(li, li.querySelector('form').hidden)
+  const li = b.closest('.job'), j = find(li.id.slice(4)), what = b.dataset.do, s = ai.get(j.id)
+  if (what === 'edit') return expand(j, li.querySelector('form').hidden)
   if (what === 'remove' && !confirm(`Remove "${j.title}" from this list? The video file stays where it is${j.video_id ? ', and so does the video on YouTube' : ''}.`)) return
+  const thumbnail = t => { change(j, { thumbnail: t, note: '' }); redraw(j) }
   press(b, async () => {
     if (what === 'queue') await queue([j])
     if (what === 'cancel') cancel(j)
-    if (what === 'remove') { jobs = jobs.filter(o => o !== j); files.delete(j.id); store('jobs', jobs); draw() }
-    if (what === 'thumbnail') { const [f] = await pick('image/png,image/jpeg'); if (f) { change(j, { thumbnail: keep(f), note: '' }); redraw(j) } }
-    if (what === 'nothumb') { change(j, { thumbnail: null, note: '' }); redraw(j) }
+    if (what === 'remove') { forget(j); jobs = jobs.filter(o => o !== j); files.delete(j.id); store('jobs', jobs); draw() }
+    if (what === 'write') await write(j)
+    if (what === 'again') await write(j, [b.dataset.part])
+    if (what === 'undo') { fill(j, s.before); s.before = null; s.say = 'Put back what you had.'; showAi(j) }
+    if (what === 'idea') fill(j, { title: b.textContent })
+    if (what === 'savekey') {
+      const key = li.querySelector('[data-key]').value.trim()
+      if (!key) throw Error('Paste your key first.')
+      store('ai-key', key); await write(j)
+    }
+    if (what === 'newkey') { ai.set(j.id, { ...s, needsKey: true }); showAi(j); li.querySelector('[data-key]').focus() }
+    if (what === 'frame') thumbnail(await grab(li.querySelector('.player')))
+    if (what === 'pickframe') thumbnail(s.frames[b.dataset.frame])
+    if (what === 'nothumb') thumbnail(null)
+    if (what === 'thumbnail') { const [f] = await pick('image/png,image/jpeg'); if (f) thumbnail(keep(f)) }
     if (what === 'captions') { const [f] = await pick('.srt,.vtt,.sbv,.sub,.ttml'); if (f) { change(j, { captions: [...j.captions, { ...keep(f), language: '', name: '' }] }); redraw(j) } }
     if (what === 'translate') { change(j, { translations: [...j.translations, { language: '', title: '', description: '' }] }); redraw(j) }
     if (what === 'drop') { const f = b.closest('form'); b.closest('.extra').remove(); change(j, values(f)); redraw(j) }
     if (what === 'copy') for (const o of jobs.filter(o => canEdit(o) && o !== j)) { change(o, structuredClone(Object.fromEntries(SETTINGS.map(k => [k, j[k]])))); redraw(o) }
-  })
+  }).then(() => { if (jobs.includes(j)) showAi(j) })
 })
 
-$('fill').onclick = e => press(e.target, async () => {
-  if (!$('first').value) throw Error('Pick the first publish time.')
-  const gap = Math.floor($('gap').value)
-  if (!(gap >= 1)) throw Error('The gap has to be 1 or more.')
-  jobs.filter(canEdit).forEach((j, i) => {
+$('gap').value = gap()
+$('gap').onchange = $('first').onchange = () => {
+  if (!$('first').value) return
+  store('gap', $('gap').value)
+  jobs.filter(j => canEdit(j) && j.privacy === 'schedule').forEach((j, i) => {
     const d = new Date($('first').value)
-    if ($('unit').value === 'days') d.setDate(d.getDate() + i * gap); else d.setHours(d.getHours() + i * gap)
-    change(j, { publishAt: d.toISOString(), privacy: 'schedule' }); redraw(j)
+    d.setHours(d.getHours() + i * gap())
+    fill(j, { publishAt: d.toISOString() })
   })
-})
+}
 $('all').onclick = e => press(e.target, () => queue(jobs))
-$('add').onclick = e => press(e.target, async () => {
-  for (const f of await pick('video/*', true)) {
-    const waiting = jobs.find(j => !j.video_id && !files.has(j.id) && j.file === f.name && (j.bytes === f.size || !j.session))
-    const j = waiting || { ...structuredClone(BLANK), id: crypto.randomUUID(), file: f.name, bytes: f.size, title: f.name.replace(/\.[^.]*$/, '').slice(0, 100) }
-    files.set(j.id, f)
-    if (!waiting) jobs.push(j)
-    change(j, { note: '', retryAt: 0, bytes: f.size })
-  }
-  pump()
+$('write-all').onclick = e => press(e.target, async () => {
+  const list = jobs.filter(canEdit)
+  if (!stored('ai-key')) expand(list[0]) // asks for the key there
+  for (const j of stored('ai-key') ? list : list.slice(0, 1)) await write(j)
 })
+$('add').onclick = $('drop').onclick = e => press(e.currentTarget, async () => addVideos(await pick('video/*', true)))
+addEventListener('dragover', e => e.preventDefault())
+addEventListener('drop', e => { e.preventDefault(); if (!$('planner').hidden) addVideos([...e.dataTransfer.files].filter(f => f.type.startsWith('video/'))) })
 $('connect').onclick = $('resume').lastChild.onclick = e => press(e.target, () => signIn())
 $('switch').onclick = e => press(e.target, async () => {
   if (jobs.some(isActive)) throw Error('Let the uploads finish, or cancel them, before switching channel.')
