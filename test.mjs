@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-const page = readFileSync(new URL('index.html', import.meta.url), 'utf8')
+const page = readFileSync(new URL('upload.html', import.meta.url), 'utf8')
 const rules = page.split('/* rules:start */')[1].split('/* rules:end */')[0]
 const { check, metadata } = new Function(rules + '; return { check, metadata }')()
 

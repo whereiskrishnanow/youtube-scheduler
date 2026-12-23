@@ -1,992 +1,579 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:,">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23f4577d'/><rect x='9' y='11' width='4' height='9' rx='2' fill='%23fff'/><rect x='19' y='11' width='4' height='9' rx='2' fill='%23fff'/></svg>">
 <title>YouTube Scheduler</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Gabarito:wght@500;600&display=swap">
 <style>
   :root {
-    color-scheme: light;
-    --pine: #14342b; --moss: #51695f; --mist: #e8efec; --line: #c9d6d0; --white: #fff;
-    --berry: #b8175a; --berry-dark: #8f0f45; --amber: #8a4b00; --amber-bg: #fdf0d9;
-    font: 16px/1.45 "Avenir Next", system-ui, sans-serif; color: var(--pine); background: var(--mist);
+    color-scheme: light dark;
+    --ink: light-dark(#2b1620, #fdeff3); --soft: light-dark(#755f69, #bda5af); --ground: light-dark(#fffbfb, #170e13); --card: light-dark(#ffffff, #23161d);
+    --line: light-dark(#2b16201c, #fdeff31f); --wash: light-dark(#2b16200a, #fdeff312); --berry: light-dark(#d92359, #ff7d9d); --amber: light-dark(#8f4a00, #ffbe6b);
+    --glow1: light-dark(#ffdfe6, #3a1826); --glow2: light-dark(#ddf0ff, #14283a); --glow3: light-dark(#ffeed2, #35231a);
+    --spring: linear(0, .36 9%, .8 20%, 1.04 32%, 1.09 40%, 1.05 52%, .99 68%, 1);
+    font: 16px/1.5 Figtree, system-ui, sans-serif; color: var(--ink); background: var(--ground);
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
   [hidden] { display: none !important; }
-  body { margin: 0 auto; max-width: 1040px; padding: 28px 20px 80px; }
-  h1, h2, p, ol, fieldset, legend { margin: 0; padding: 0; border: 0; }
-  h1 { font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
-  h2 { font-size: 21px; font-weight: 600; margin: 36px 0 10px; }
+  body { margin: 0; min-height: 100dvh; overflow-x: clip; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background:
+    radial-gradient(60% 50% at 12% 0%, var(--glow1), transparent), radial-gradient(55% 45% at 95% 18%, var(--glow2), transparent), radial-gradient(60% 45% at 45% 105%, var(--glow3), transparent); }
+  h1, h2, p, ol, ul { margin: 0; padding: 0; } ol, ul { list-style: none; }
+  h2 { font: 600 20px/1.2 Gabarito, system-ui, sans-serif; }
   a { color: var(--berry); }
   :focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
 
-  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  header h1 { flex: 1 1 260px; }
-  button, .button { font: inherit; font-weight: 600; padding: 9px 15px; border-radius: 8px; border: 1px solid var(--moss);
-    background: var(--white); color: var(--pine); cursor: pointer; text-decoration: none; display: inline-block; }
-  button:hover, .button:hover { background: var(--mist); }
-  button.main { background: var(--berry); border-color: var(--berry); color: var(--white); }
-  button.main:hover { background: var(--berry-dark); }
-  button.write { background: var(--pine); border-color: var(--pine); color: var(--white); }
-  button.write:hover { background: #24503f; }
-  button.plain { border-color: transparent; background: none; text-decoration: underline; padding-inline: 6px; }
-  button:disabled { opacity: .55; cursor: default; }
+  button, .button { font: inherit; font-weight: 600; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 99px; min-height: 44px; padding: 0 18px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; transition: transform .5s var(--spring), background .2s, opacity .2s; }
+  button:active, .button:active { transform: scale(.94); transition-duration: .08s; }
+  button.main { background: var(--ink); color: var(--ground); border-color: transparent; }
+  button.quiet { background: none; border-color: transparent; padding: 0 10px; color: var(--soft); }
+  button:disabled { opacity: .5; cursor: default; }
+  input, textarea, select { font: inherit; color: inherit; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; min-height: 46px; }
+  textarea { resize: vertical; field-sizing: content; min-height: 90px; max-height: 40vh; }
+  label { display: grid; gap: 5px; font-weight: 600; font-size: 15px; }
+  svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-  #problem { background: var(--amber-bg); color: var(--amber); padding: 12px 16px; border-radius: 8px; margin-top: 18px; font-weight: 500; }
-  #resume { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--white); padding: 12px 16px; border-radius: 8px; margin-top: 18px; }
-  #resume span { flex: 1 1 260px; }
-  #setup { background: var(--white); border-radius: 14px; padding: 26px 30px; margin-top: 24px; max-width: 720px; }
-  #setup button { margin-top: 16px; }
-  #drop { display: block; width: 100%; margin-top: 24px; padding: 64px 20px; border: 2px dashed var(--moss); border-radius: 14px; font-weight: 400; color: var(--moss); }
-  #drop b { display: block; font-size: 24px; color: var(--berry); }
-  #many { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
-  #many input, #many select { width: auto; }
-  #many .push { margin-left: auto; }
+  header { display: flex; align-items: center; gap: 8px; max-width: 1160px; margin: auto; padding: max(14px, env(safe-area-inset-top)) 20px 0; min-height: 66px; }
+  #channel { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-right: auto; }
+  #channel img { width: 34px; height: 34px; border-radius: 50%; background: var(--wash); }
+  #channel b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .list { list-style: none; display: grid; gap: 2px; border-radius: 14px; overflow: hidden; }
-  .job { background: var(--white); }
-  .top { display: grid; grid-template-columns: 132px 96px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 14px 20px; }
-  /* The release time is what this page is about, so it reads like a departures board. */
-  .when b { display: block; font: 700 32px/1 "Avenir Next Condensed", "Avenir Next", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-  .when span { color: var(--moss); font-size: 15px; }
-  .art { width: 96px; height: 54px; object-fit: contain; background: var(--mist); border-radius: 4px; display: block; }
-  .name { font-weight: 600; font-size: 17px; overflow-wrap: anywhere; }
-  .file { color: var(--moss); font-size: 14px; overflow-wrap: anywhere; }
-  .note { color: var(--amber); font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
-  .note:empty { display: none; }
-  progress { width: 100%; height: 8px; accent-color: var(--berry); margin-top: 6px; display: block; }
-  .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  main { max-width: 1160px; margin: auto; padding: 8px 20px 60px; }
+  .on main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+  #agent { display: grid; justify-items: start; gap: 18px; }
+  .on #agent { position: sticky; top: 12px; padding: 12px 0 0 12px; }
+  .new #agent { max-width: 640px; margin: 2vh auto 0; justify-items: center; text-align: center; }
 
-  form { border-top: 1px solid var(--line); padding: 20px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
-  .watch, .fields { display: grid; gap: 12px; }
-  .fields { gap: 18px; }
-  .player { width: 100%; max-height: 440px; background: var(--pine); border-radius: 8px; display: block; }
-  .frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .frames:empty { display: none; }
-  .frames button { padding: 0; border: 3px solid transparent; border-radius: 8px; overflow: hidden; background: var(--mist); }
-  .frames button[aria-pressed=true] { border-color: var(--berry); }
-  .frames img { width: 100%; display: block; }
-  .ai { background: var(--mist); border-radius: 10px; padding: 14px; display: grid; gap: 10px; }
-  .say { flex: 1 1 200px; }
-  .key { display: grid; gap: 8px; }
-  .key input { flex: 1 1 200px; width: auto; }
-  .ideas { display: grid; gap: 6px; justify-items: start; margin-top: -8px; }
-  .ideas:empty { display: none; }
-  .ideas button { font-weight: 500; text-align: left; padding: 6px 12px; }
-  .ideas button[aria-pressed=true] { border-color: var(--berry); box-shadow: inset 0 0 0 1px var(--berry); }
-  legend, summary { font-weight: 500; }
-  summary { cursor: pointer; }
-  .label { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-  .label button { padding: 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 20px; }
-  .wide { grid-column: 1 / -1; }
-  .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 500; align-content: start; }
-  .hint { color: var(--moss); font-size: 14px; font-weight: 400; }
-  input:not([type=checkbox], [type=radio]), select, textarea { font: inherit; color: inherit; width: 100%; min-width: 0; padding: 8px 10px;
-    border: 1px solid #83988f; border-radius: 6px; background: var(--white); }
-  textarea { min-height: 120px; resize: vertical; }
-  input[type=checkbox], input[type=radio] { accent-color: var(--berry); width: 17px; height: 17px; margin: 0; flex: none; }
-  .tick { display: flex; gap: 9px; align-items: center; padding: 3px 0; }
-  .ticks { max-height: 170px; overflow: auto; }
-  .row { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-  .extra { display: grid; grid-template-columns: 180px 1fr auto; gap: 8px; margin: 8px 0; align-items: start; }
-  details > *:not(summary) { margin-top: 16px; }
+  /* The agent itself. Everything else on the page stays quiet. */
+  #orb { all: unset; position: relative; width: clamp(116px, 24vw, 168px); aspect-ratio: 1; cursor: pointer; margin: 6px 0 4px; -webkit-tap-highlight-color: transparent; }
+  #orb:focus-visible { outline: 3px solid var(--berry); outline-offset: 8px; border-radius: 50%; }
+  #orb .shade { position: absolute; left: 14%; right: 14%; bottom: -11%; height: 15%; border-radius: 50%; background: radial-gradient(closest-side, light-dark(#d9235940, #00000090), transparent); animation: shade 5s ease-in-out infinite; }
+  #orb .body { position: absolute; inset: 0; animation: float 5s ease-in-out infinite; }
+  #orb .skin { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; animation: wobble 9s ease-in-out infinite; }
+  #orb .skin i { position: absolute; inset: -22%; background: radial-gradient(52% 52% at 24% 28%, #ffd76a, transparent), radial-gradient(56% 56% at 82% 30%, #ff5f8d, transparent), radial-gradient(62% 62% at 66% 86%, #5cc3ff, transparent), #ff8c66; animation: turn 16s linear infinite; }
+  #orb .skin::after { content: ""; position: absolute; inset: 0; background: radial-gradient(44% 32% at 34% 17%, #ffffffb0, transparent), radial-gradient(circle at 50% 42%, transparent 58%, #7a103538 100%); }
+  #orb .eyes { position: absolute; inset: 0; transform: translate(calc(var(--x, 0) * 11%), calc(var(--y, 0) * 9%)); transition: transform .35s cubic-bezier(.2, .8, .3, 1); }
+  #orb .eyes i { position: absolute; top: 35%; width: 13%; height: 25%; left: 29%; border-radius: 99px; background: #fff; transition: transform .3s var(--spring), border-radius .3s; animation: blink 5.4s infinite; }
+  #orb .eyes i + i { left: 58%; }
+  #orb svg { position: absolute; inset: -9%; width: 118%; height: 118%; transform: rotate(-90deg); fill: none; stroke: var(--berry); stroke-width: 1.1; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
+  #orb circle { stroke-dasharray: calc(var(--p, 0) * 1) 100; transition: stroke-dasharray 1s; }
+  .busy #orb svg { opacity: 1; }
+  .busy #orb .skin i { animation-duration: 5s; }
+  .thinking #orb .skin i { animation-duration: 1.4s; }
+  .thinking #orb .eyes { transform: translate(4%, -13%); }
+  .asleep #orb .skin { filter: saturate(.45); }
+  .asleep #orb .eyes i { animation: none; transform: scaleY(.14); }
+  .happy #orb .eyes i { animation: none; transform: scale(1.25, .5) translateY(-14%); border-radius: 50% 50% 22% 22% / 88% 88% 14% 14%; }
+  @keyframes float { 50% { transform: translateY(-5%); } }
+  @keyframes shade { 50% { transform: scale(.84); opacity: .7; } }
+  @keyframes wobble { 0%, 100% { border-radius: 50% 50% 50% 50% / 52% 50% 50% 48%; } 35% { border-radius: 54% 46% 48% 52% / 48% 54% 46% 52%; } 70% { border-radius: 47% 53% 54% 46% / 53% 47% 53% 47%; } }
+  @keyframes turn { to { transform: rotate(1turn); } }
+  @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
 
-  @media (max-width: 760px) {
-    .top { grid-template-columns: 1fr 96px; gap: 10px 14px; }
-    .top > .what, .top > .acts { grid-column: 1 / -1; }
-    .acts { justify-content: flex-start; }
-    form { grid-template-columns: minmax(0, 1fr); padding: 16px; }
-    .player { max-height: 56vh; }
-    .extra { grid-template-columns: 1fr; }
-    #many .push { margin-left: 0; }
-    #setup { padding: 20px; }
+  #mine { align-self: start; background: var(--wash); border-radius: 18px 18px 18px 6px; padding: 8px 14px; color: var(--soft); overflow-wrap: anywhere; max-width: 100%; }
+  #speech { font: 500 clamp(27px, 3.3vw, 38px)/1.16 Gabarito, system-ui, sans-serif; text-wrap: balance; overflow-wrap: anywhere; min-height: 1.16em; }
+  #speech span { display: inline-block; white-space: pre; max-width: 100%; animation: word .5s both cubic-bezier(.2, .9, .3, 1); animation-delay: calc(var(--n) * 32ms); }
+  #speech.long { font-size: clamp(21px, 2.3vw, 26px); line-height: 1.28; }
+  @keyframes word { from { opacity: 0; transform: translateY(.35em); } }
+  #dots { display: flex; gap: 7px; height: 38px; align-items: center; }
+  #dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--berry); animation: dot 1s infinite ease-in-out; } #dots i:nth-child(2) { animation-delay: .14s; } #dots i:nth-child(3) { animation-delay: .28s; }
+  @keyframes dot { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-9px); opacity: 1; } }
+  #sub { color: var(--soft); display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+  #sub button { min-height: 36px; margin-left: -10px; } #sub .spin svg { animation: turn .8s linear infinite; }
+
+  #talk { width: 100%; }
+  #composer { position: relative; display: flex; align-items: center; background: var(--card); border-radius: 26px; padding: 5px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px -18px light-dark(#8a123f66, #000); transition: box-shadow .3s; }
+  #composer:focus-within { box-shadow: 0 0 0 2px var(--berry), 0 14px 40px -18px light-dark(#d9235999, #000); }
+  #composer input { border: 0; background: none; outline: 0; padding-left: 16px; }
+  #composer button { width: 44px; padding: 0; flex: none; } #composer input:placeholder-shown + button { opacity: .35; }
+  #chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  #chips button { min-height: 40px; padding: 0 14px; font-weight: 500; font-size: 15px; background: none; }
+  #oops { color: var(--amber); font-weight: 600; overflow-wrap: anywhere; }
+  .fly { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: var(--ground); border-radius: 18px; padding: 8px 14px; max-width: 70vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  #week { display: grid; gap: 14px; margin-bottom: 30px; }
+  .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .days button { padding: 0; aspect-ratio: 1; max-height: 58px; width: 100%; min-height: 42px; border-radius: 18px; font-weight: 600; background: var(--wash); border-color: transparent; color: var(--soft); }
+  .days button[aria-pressed=true] { background: linear-gradient(150deg, #ff6d92, #ff9a63); color: #3a0a18; }
+  .times { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .time { display: flex; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding-left: 14px; }
+  .time input { border: 0; background: none; padding: 0; min-height: 42px; width: auto; font-weight: 600; } .time button { min-height: 42px; width: 38px; padding: 0; background: none; border: 0; color: var(--soft); }
+  .time:only-of-type button { visibility: hidden; width: 14px; }
+
+  .group { margin-bottom: 26px; } .group > h2 { margin-bottom: 8px; }
+  .group li { border-radius: 22px; transition: background .25s; } .group li.open { background: var(--card); box-shadow: 0 0 0 1px var(--line); margin-block: 8px; }
+  .row { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 9px 12px 9px 9px; border-radius: 22px; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+  .row:focus-visible { outline: 3px solid var(--berry); } .row:hover { background: var(--wash); } .open > .row:hover { background: none; }
+  .rest { display: contents; }
+  .pic { width: 62px; height: 62px; border-radius: 16px; overflow: hidden; background: linear-gradient(140deg, #ffb3c4, #ffd9a8 55%, #b5e0ff); display: block; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; display: block; animation: show .5s; transition: transform .7s var(--spring); } .row:hover .pic img { transform: scale(1.09); }
+  @keyframes show { from { opacity: 0; } }
+  .what b { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; overflow-wrap: anywhere; }
+  .what span { color: var(--soft); font-size: 14.5px; display: block; overflow-wrap: anywhere; } .stuck .what span { color: var(--amber); font-weight: 500; }
+  .bar { height: 6px; border-radius: 9px; background: var(--wash); overflow: hidden; margin-top: 7px; } .bar i { display: block; height: 100%; width: var(--p); border-radius: 9px; background: linear-gradient(90deg, #5cc3ff, #ff5f8d, #ffb45c, #5cc3ff) 0 / 200%; animation: flow 2s linear infinite; transition: width 1s; }
+  @keyframes flow { to { background-position: -200% 0; } }
+  .at { text-align: right; } .at b { font: 600 21px/1.1 Gabarito, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: block; white-space: nowrap; } .at span { color: var(--soft); font-size: 14.5px; white-space: nowrap; }
+  .held .pic, .out .pic { filter: grayscale(.7); opacity: .75; }
+  .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .38s cubic-bezier(.2, .85, .25, 1); } .open .fold { grid-template-rows: 1fr; } .fold > * { overflow: hidden; visibility: hidden; transition: visibility .38s; } .open .fold > * { visibility: visible; }
+  .fold form { display: grid; gap: 14px; padding: 8px 14px 16px; }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  details { width: 100%; } summary { cursor: pointer; color: var(--soft); font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 6px; list-style: none; } summary::-webkit-details-marker { display: none; }
+  summary svg { transition: transform .3s; } details[open] > summary svg { transform: rotate(90deg); }
+  #log li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 7px 0; font-size: 15px; overflow-wrap: anywhere; } #log time { color: var(--soft); }
+
+  /* Setting it up */
+  #step { width: 100%; display: grid; gap: 18px; justify-items: center; }
+  #step > * { animation: word .55s both cubic-bezier(.2, .9, .3, 1); }
+  #step .wide { width: 100%; } #step form { display: grid; gap: 14px; width: 100%; } #step form > button { justify-self: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1.35fr; gap: 12px; text-align: left; width: 100%; max-width: 520px; }
+  .pair > div { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px; font-size: 15px; } .pair b { display: block; } .pair div div { color: var(--soft); }
+  .pair i { display: grid; place-items: center; aspect-ratio: 16/10; border-radius: 12px; margin-bottom: 10px; background: linear-gradient(140deg, #ff8aa5, #ffc27a 60%, #7dcbff); } .pair i svg { width: 30px; height: 30px; stroke: none; fill: #fff; }
+  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; } .choice button { min-height: 54px; border-radius: 18px; } .choice [aria-pressed=true] { background: linear-gradient(150deg, #ff6d92, #ff9a63); color: #3a0a18; border-color: transparent; }
+  .how { counter-reset: n; text-align: left; width: 100%; display: grid; gap: 4px; }
+  .how li { counter-increment: n; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 12px 0; } .how li::before { content: counter(n); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; background: var(--wash); transition: background .3s; } .how li.did::before { content: "✓"; background: linear-gradient(150deg, #ff6d92, #ff9a63); color: #3a0a18; }
+  .how .acts { margin-top: 10px; } .how p + p { margin-top: 6px; color: var(--soft); font-size: 15px; }
+  .shake { animation: shake .4s; } @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
+  dialog { border: 0; padding: 0; color: inherit; background: var(--ground); border-radius: 28px; width: min(520px, calc(100vw - 24px)); max-height: 88dvh; box-shadow: 0 30px 80px -20px #0007; }
+  dialog::backdrop { background: light-dark(#2b162055, #000a); } dialog[open] { animation: rise .45s cubic-bezier(.2, .9, .3, 1); } @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+  dialog form { padding: 22px; display: grid; gap: 18px; } .head { display: flex; align-items: center; justify-content: space-between; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; } .switch small { display: block; font-weight: 400; color: var(--soft); font-size: 14px; }
+  .switch input { appearance: none; width: 52px; height: 32px; min-height: 0; border-radius: 99px; padding: 3px; background: var(--line); border: 0; flex: none; cursor: pointer; transition: background .25s; } .switch input::before { content: ""; display: block; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0004; transition: transform .45s var(--spring); } .switch input:checked { background: #f4577d; } .switch input:checked::before { transform: translateX(20px); }
+  .hint { color: var(--soft); font-size: 14.5px; font-weight: 400; }
+
+  @media (max-width: 860px) {
+    .on main { display: block; padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+    .on #agent { position: static; padding: 8px 0 0; justify-items: center; text-align: center; margin-bottom: 34px; } .on #sub { justify-content: center; } #sub button { margin: 0; } .on #mine { justify-self: end; border-radius: 18px 18px 6px 18px; text-align: left; }
+    .on #talk { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 22px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--ground) 34%); }
+    .on #talk.idle #chips { display: none; } #chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px; scrollbar-width: none; } #chips button { flex: none; background: var(--card); } #talk { display: flex; flex-direction: column-reverse; }
+    #log { text-align: left; }
+    dialog { margin: auto auto 0; width: 100%; max-width: none; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom); }
   }
+  ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, 1.2, .4, 1); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::view-transition-group(*) { animation: none !important; transition: none !important; } }
 </style>
 
+<body class="new">
 <header>
-  <h1 id="channel">YouTube Scheduler</h1>
-  <button id="switch" class="plain" hidden>Switch channel</button>
-  <button id="add" class="main" hidden>Add videos</button>
+  <div id="channel"></div>
+  <button id="pause" data-do="pause" hidden></button>
+  <button class="quiet" data-do="settings" id="gear" aria-label="Settings" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 </header>
-<p id="problem" role="alert" hidden></p>
-<div id="resume" role="status" hidden><span></span><button class="main">Sign in</button></div>
-
-<section id="setup" hidden>
-  <h2 style="margin-top:0">Connect your channel</h2>
-  <p>Sign in with the Google account that owns your channel, and allow access to YouTube.</p>
-  <button id="connect" class="main">Connect YouTube</button>
-</section>
-
-<main id="planner" hidden>
-  <button id="drop" type="button"><b>Choose videos</b> or drop them here. You can pick several at once.</button>
-  <section id="drafts-part" hidden>
-    <h2>Drafts</h2>
-    <div id="many" hidden>
-      <label for="gap">Publish one every</label>
-      <select id="gap"><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">day</option><option value="48">2 days</option><option value="72">3 days</option><option value="168">week</option></select>
-      <label for="first">from</label> <input type="datetime-local" id="first">
-      <span class="row push"><button id="write-all" class="write">Write all</button><button id="all" class="main"></button></span>
+<main>
+  <section id="agent" aria-label="Your agent">
+    <button id="orb" data-do="look" aria-label="Check the Drive folder now"><span class="shade"></span><span class="body"><span class="skin"><i></i></span><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.915" pathLength="100"/></svg><span class="eyes"><i></i><i></i></span></span></button>
+    <p id="mine" hidden></p>
+    <div aria-live="polite"><h1 id="speech"></h1><div id="dots" hidden role="status" aria-label="Thinking"><i></i><i></i><i></i></div></div>
+    <div id="sub" hidden></div>
+    <p id="oops" role="alert" hidden></p>
+    <div id="talk" class="idle" hidden>
+      <form id="composer"><input id="words" aria-label="Tell the agent what to change" placeholder="Tell me what to change" autocomplete="off" maxlength="1000" enterkeyhint="send"><button class="main" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
+      <div id="chips"></div>
     </div>
-    <ol id="drafts" class="list"></ol>
+    <div id="step"></div>
+    <details id="history" hidden><summary><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>What I've done</summary><ul id="log"></ul></details>
   </section>
-  <section id="sent-part" hidden>
-    <h2>Uploads from this device</h2>
-    <p class="hint" style="margin-bottom:10px">Keep this page open until they finish. On a phone, keep the screen on it too.</p>
-    <ol id="sent" class="list"></ol>
-  </section>
-  <section id="online-part" hidden>
-    <h2>Scheduled on YouTube</h2>
-    <ol id="online" class="list"></ol>
+  <section id="videos" aria-label="Your videos" hidden>
+    <div id="week"><h2>Posts go out on</h2><div class="days"></div><div class="times"></div></div>
+    <div id="groups"></div>
   </section>
 </main>
+<dialog id="settings" aria-label="Settings"></dialog>
 
-<script src="https://accounts.google.com/gsi/client" async></script>
 <script>
-const CLIENT_ID = '716850236213-liad4i3m7q1ineo6t2mbqsl1ijjlv5e3.apps.googleusercontent.com' // public by design, there is no secret
-const API = 'https://www.googleapis.com'
-const SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl' // the one scope that also covers captions
-const AI = 'https://generativelanguage.googleapis.com'
-const AI_MODEL = 'gemini-helium' // sees and hears video, and has a free plan
-const ACTIVE = ['queued', 'uploading', 'finishing']
-const LIMITS = ['quotaExceeded', 'dailyLimitExceeded', 'uploadLimitExceeded', 'rateLimitExceeded']
-const SETTINGS = ['categoryId', 'playlists', 'privacy', 'notify', 'kids', 'synthetic', 'paid', 'partner', 'language', 'audioLanguage', 'license', 'embeddable', 'stats']
-// What the next video starts with. Paid promotion and brand partner are left out: they are promises about one video.
-const REMEMBER = ['categoryId', 'playlists', 'notify', 'kids', 'synthetic', 'language', 'audioLanguage', 'license', 'embeddable', 'stats']
-const BLANK = {
-  title: '', description: '', tags: '', categoryId: '22', playlists: [], thumbnail: null,
-  privacy: 'schedule', publishAt: '', notify: true, kids: '', synthetic: false, paid: false, partner: '',
-  language: '', audioLanguage: '', license: 'youtube', embeddable: true, stats: true,
-  recordingDate: '', place: '', latitude: '', longitude: '', captions: [], translations: [],
-  status: 'draft', note: '', session: '', sent: 0, reached: 0, video_id: '', finished: [], tries: 0, retryAt: 0,
-}
-
 const $ = id => document.getElementById(id)
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
-const stored = k => JSON.parse(localStorage.getItem('youtube-scheduler.' + k) || 'null')
-const store = (k, v) => localStorage.setItem('youtube-scheduler.' + k, JSON.stringify(v))
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+const stored = k => { try { return JSON.parse(localStorage.getItem('youtube-scheduler.' + k)) } catch { return null } }
+const store = (k, v) => { try { localStorage.setItem('youtube-scheduler.' + k, JSON.stringify(v)) } catch {} }
+const icon = (d, extra = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>${extra}</svg>`
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const TEMPLATE = 'Title: \nDescription: \nTags: \nPublish: '
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
-// Text and progress survive a closed tab. The files themselves can't, so those get picked again.
-let jobs = (stored('jobs') || []).map(j => ({ ...BLANK, ...j, retryAt: 0 }))
-let options = stored('channel'), online = [], access = { token: '', until: 0 }, busy = false, sending = null
-const files = new Map(), pictures = new Map()
+let home = stored('agent') // { id, key }: where the agent lives and the key it listens to
+let state = home && stored('agent-state'), setup = { step: 1, days: [1, 3, 5], times: ['18:00'], ...stored('agent-setup') }
+let reply = '', chat = [], open = '', turn = 0, thinking = false, code = null, guest = null
+const pics = stored('agent-pics') || {}, asked = new Set()
 
-// wait: seconds until it is worth trying again by itself. Without it, the user has to fix something.
-class Problem extends Error { constructor(message, wait) { super(message); this.wait = wait } }
-class SignIn extends Problem { constructor() { super('Sign in again to continue.', 15) } }
-class Cancelled extends Error {}
+// ---------- talking to the agent
 
-const signedIn = () => Date.now() < access.until
-const isDraft = j => j.status === 'draft' || j.status === 'error'
-const canEdit = j => isDraft(j) && !j.video_id
-const isActive = j => ACTIVE.includes(j.status)
-const find = id => jobs.find(j => j.id === id)
+async function agent(what, body, at = home) {
+  let r
+  // Sent as plain text, because Apps Script can't answer the question browsers ask first about JSON.
+  try { r = await fetch(`https://script.google.com/macros/s/${at.id}/exec`, { method: 'POST', credentials: 'omit', body: JSON.stringify({ key: at.key, do: what, ...body }) }) }
+  catch { throw Error(navigator.onLine ? "I can't reach your agent. In its deployment, check that “Who has access” says Anyone." : "You're offline. Your agent keeps working without you.") }
+  let got
+  try { got = await r.json() } catch { throw Error('Your agent gave no clear answer. Try again in a minute.') }
+  if (got.error) throw Error(got.error)
+  return got
+}
+// Does something, then shows what the agent says is true now.
+async function act(what, body) {
+  const mine = ++turn
+  say('')
+  acted = Date.now()
+  try { const got = await agent(what, body); if (mine === turn) { show(got); clearTimeout(timer); timer = setTimeout(refresh, 5000) } return got } catch (e) { oops(e.message); if (mine === turn) refresh(); throw e }
+}
+let timer, acted = 0
+async function refresh() {
+  clearTimeout(timer)
+  const mine = turn
+  if (home && !document.hidden && !thinking) try { const got = await agent('state'); if (offline) oops(''); offline = false; if (mine === turn) show(got) } catch (e) { if (!offline) oops(e.message); offline = true }
+  const moving = state?.settings?.on && !(state.rest > Date.now() + 3e5) && (state.busy || !state.ran || Date.now() - acted < 9e4 || state.videos.some(v => ['uploading', 'changing', 'waiting'].includes(v.stage)))
+  clearTimeout(timer)
+  timer = setTimeout(refresh, moving ? 9000 : 45000)
+}
+let offline = false
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
 
-/* rules:start */
-const tagList = j => j.tags.split(/[,\n]/).map(t => t.trim()).filter(Boolean)
-// YouTube counts the separators, and two quote marks around any tag with a space.
-const tagSize = tags => tags.reduce((n, t) => n + [...t].length + 1 + (t.includes(' ') ? 2 : 0), -1)
-const passed = j => j.privacy === 'schedule' && new Date(j.publishAt) <= new Date()
+function show(got) {
+  const { reply: _, ...rest } = got, before = state
+  state = rest
+  store('agent-state', state)
+  const key = s => s?.videos?.map(v => v.id + v.at + v.stage).join()
+  const moved = before && key(before) !== key(state)
+  if (moved && document.startViewTransition && !document.hidden && !calm.matches && !document.activeElement?.closest('.fold')) { const t = document.startViewTransition(draw); t.ready.catch(() => {}); t.finished.catch(() => {}) } else draw()
+  if (before && state.videos.filter(v => v.live === 'live').length > before.videos.filter(v => v.live === 'live').length) cheer()
+  fetchPics()
+}
+async function fetchPics() {
+  const ids = state.videos.map(v => v.id).filter(id => !pics[id] && !asked.has(id)).slice(0, 12)
+  if (!ids.length) return
+  ids.forEach(id => asked.add(id))
+  try { Object.assign(pics, (await agent('pics', { ids })).pics) } catch { return }
+  for (const id of ids) if (pics[id]) document.querySelector(`[data-id="${CSS.escape(id)}"] .pic`)?.replaceChildren(image(id))
+  store('agent-pics', Object.fromEntries(Object.entries(pics).slice(-60)))
+  fetchPics()
+}
+const image = id => Object.assign(new Image(), { src: pics[id], alt: '' })
 
-// Everything that would make YouTube refuse the video, or publish it wrongly.
-function check(j, files) {
-  const p = [], long = (s, n) => [...s].length > n, tags = tagList(j)
-  const titles = [j.title, ...j.translations.map(t => t.title)], texts = [j.description, ...j.translations.map(t => t.description)]
-  if (!j.title.trim()) p.push('Add a title.')
-  if (titles.some(t => long(t.trim(), 100))) p.push('Titles can have 100 characters at most.')
-  if (texts.some(t => long(t, 5000))) p.push('Descriptions can have 5,000 characters at most.')
-  if ([...titles, ...texts].some(t => /[<>]/.test(t))) p.push("Titles and descriptions can't contain < or >.")
-  if (tagSize(tags) > 500) p.push('Tags can have 500 characters in total.')
-  if (!['yes', 'no'].includes(j.kids)) p.push('Choose whether it is made for kids.')
-  if (j.privacy === 'schedule' && !j.publishAt) p.push('Pick a publish time.')
-  else if (passed(j)) p.push('The publish time has already passed. Pick a later one.')
-  if (j.translations.length && !j.language) p.push('Set the title and description language before adding translations.')
-  if (j.translations.some(t => !t.language || !t.title.trim())) p.push('Each translation needs a language and a title.')
-  if (j.captions.some(c => !c.language)) p.push('Each caption file needs a language.')
-  if (j.latitude || j.longitude) {
-    const ok = (v, most) => v !== '' && Math.abs(Number(v)) <= most
-    if (!ok(j.latitude, 90) || !ok(j.longitude, 180)) p.push('Latitude must be between -90 and 90, and longitude between -180 and 180.')
-  }
-  const needed = [[j.id, j.file, 256 * 2 ** 30, '256 GB'], ...j.captions.map(c => [c.key, c.file, 20 * 2 ** 20, '20 MB'])]
-  if (j.thumbnail) needed.push([j.thumbnail.key, j.thumbnail.file, 50 * 2 ** 20, '50 MB'])
-  for (const [key, name, most, label] of needed) {
-    const f = files.get(key)
-    if (!f) p.push(`Pick ${name} again, because the page was closed since.`)
-    else if (!f.size || f.size > most) p.push(`${name} is empty or larger than ${label}.`)
-  }
-  return p
+// ---------- time, always in the zone the agent posts in
+
+const zone = () => state?.settings?.zone || Intl.DateTimeFormat().resolvedOptions().timeZone
+const format = (at, o, lang = []) => new Intl.DateTimeFormat(lang, { timeZone: zone(), ...o }).format(at)
+const clock = at => format(at, { hour: 'numeric', minute: '2-digit' })
+const wall = at => format(at, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'sv').replace(' ', 'T')
+function instant(local) { const want = Date.parse(local + 'Z'); let at = want; for (let i = 0; i < 2; i++) at += want - Date.parse(wall(at) + 'Z'); return at }
+function day(at) {
+  const days = Math.round((Date.parse(wall(at).slice(0, 10)) - Date.parse(wall(Date.now()).slice(0, 10))) / 864e5)
+  return days === 0 ? 'today' : days === 1 ? 'tomorrow' : days === -1 ? 'yesterday' : days > 1 && days < 7 ? format(at, { weekday: 'long' }) : format(at, { weekday: 'short', day: 'numeric', month: 'short' })
+}
+const Day = at => day(at).replace(/^./, c => c.toUpperCase())
+const ago = at => { const m = Math.round((Date.now() - at) / 6e4); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : Day(at) }
+
+// ---------- the agent's voice and moods
+
+function speak(text) {
+  const el = $('speech')
+  if (el.dataset.text === text) return
+  el.dataset.text = text
+  el.classList.toggle('long', text.length > 110)
+  el.innerHTML = text.split(/(?<=\s)/).map((w, i) => `<span style="--n:${Math.min(i, 24)}">${esc(w)}</span>`).join('')
+}
+function oops(text) { $('oops').textContent = text; $('oops').hidden = !text; if (text) { $('oops').classList.remove('shake'); void $('oops').offsetWidth; $('oops').classList.add('shake') } }
+const say = text => { reply = text; oops('') }
+const move = (el, frames, ms, easing = 'cubic-bezier(.3,1.4,.4,1)') => calm.matches ? Promise.resolve() : el.animate(frames, { duration: ms, easing }).finished.catch(() => {})
+const gulp = () => move(document.querySelector('#orb .body'), [{ transform: 'none' }, { transform: 'scale(1.16,.86)' }, { transform: 'scale(.93,1.1)' }, { transform: 'none' }], 520)
+const buzz = ms => navigator.userActivation?.hasBeenActive && navigator.vibrate?.(ms)
+let mood
+function cheer() { document.body.classList.add('happy'); clearTimeout(mood); mood = setTimeout(() => document.body.classList.remove('happy'), 2200); buzz(12); return move(document.querySelector('#orb .body'), [{ transform: 'none' }, { transform: 'scale(1.1,.88)' }, { transform: 'translateY(-26%) rotate(-7deg)' }, { transform: 'scale(1.12,.88)' }, { transform: 'none' }], 760) }
+const gaze = (x, y) => { $('orb').style.setProperty('--x', Math.max(-1, Math.min(1, x)).toFixed(2)); $('orb').style.setProperty('--y', Math.max(-1, Math.min(1, y)).toFixed(2)) }
+function gazeAt(x, y) { const b = $('orb').getBoundingClientRect(); gaze((x - b.x - b.width / 2) / 320, (y - b.y - b.height / 2) / 260) }
+addEventListener('pointermove', e => gazeAt(e.clientX, e.clientY), { passive: true })
+addEventListener('pointerdown', e => gazeAt(e.clientX, e.clientY), { passive: true })
+addEventListener('focusin', e => { const b = e.target.getBoundingClientRect(); gazeAt(b.x + b.width / 2, b.y + b.height / 2) })
+function think(on) { thinking = on; document.body.classList.toggle('thinking', on); $('dots').hidden = !on; $('speech').hidden = on }
+
+const quoted = v => `“${v.title || v.name}”`
+function news() {
+  const s = state, next = s.videos.filter(v => !v.live && v.at && v.at > Date.now() && !['stuck', 'held'].includes(v.stage)), stuck = s.videos.filter(v => v.stage === 'stuck')
+  if (s.trouble) return s.trouble
+  if (!s.settings.on) return "I'm paused. Videos already on YouTube still go out on time."
+  const needs = stuck.length ? ` ${stuck.length === 1 ? `${quoted(stuck[0])} needs you.` : `${stuck.length} videos need you.`}` : ''
+  if (next.length) return `${quoted(next[0])} goes out ${day(next[0].at)} at ${clock(next[0].at)}.${needs || (next.length > 1 ? ` ${next.length - 1} more after it.` : '')}`
+  if (needs) return needs.trim()
+  return s.ran ? 'Everything is out. Drop a new video in your folder and I take it from there.' : 'Having a first look at your folder.'
 }
 
-function metadata(j) {
-  const body = {
-    snippet: { title: j.title.trim(), description: j.description, tags: tagList(j), categoryId: j.categoryId },
-    status: {
-      privacyStatus: j.privacy === 'schedule' ? 'private' : j.privacy, license: j.license, embeddable: j.embeddable,
-      publicStatsViewable: j.stats, selfDeclaredMadeForKids: j.kids === 'yes', containsSyntheticMedia: j.synthetic,
-    },
-    paidProductPlacementDetails: { hasPaidProductPlacement: j.paid },
-  }
-  if (j.privacy === 'schedule') body.status.publishAt = j.publishAt
-  if (j.language) body.snippet.defaultLanguage = j.language
-  if (j.audioLanguage) body.snippet.defaultAudioLanguage = j.audioLanguage
-  const r = {}
-  if (j.recordingDate) r.recordingDate = j.recordingDate + 'T00:00:00Z'
-  if (j.place.trim()) r.locationDescription = j.place.trim()
-  if (j.latitude) r.location = { latitude: Number(j.latitude), longitude: Number(j.longitude) }
-  if (Object.keys(r).length) body.recordingDetails = r
-  if (j.translations.length) body.localizations = Object.fromEntries(j.translations.map(t => [t.language, { title: t.title.trim(), description: t.description }]))
-  const partner = j.partner.trim()
-  if (partner) body.brandPartner = { [/^UC.{22}$/.test(partner) ? 'channelId' : 'channelHandle']: partner }
-  return body
-}
+// ---------- drawing
 
-// The AI's answer, cut down to what YouTube accepts.
-function tidy(raw, categories) {
-  const clean = (s, most) => [...String(s ?? '').replace(/[<>]/g, '').trim()].slice(0, most).join('')
-  const titles = [...new Set((raw.titles || []).map(t => clean(t, 100)).filter(Boolean))]
-  if (!titles.length) throw Error('The AI sent back nothing usable. Try again.')
-  const tags = []
-  for (const t of (raw.tags || []).map(t => clean(t, 100).replace(/[,#"]/g, '').trim()))
-    if (t && !tags.includes(t) && tagSize([...tags, t]) <= 500) tags.push(t)
-  return {
-    titles, description: clean(raw.description, 5000), tags: tags.join(', '), categoryId: categories.find(c => c[1] === raw.category)?.[0],
-    moments: (raw.moments || []).map(m => String(m).split(':').reduce((n, p) => n * 60 + Number(p), 0)).filter(Number.isFinite),
-  }
+const STAGE = { waiting: 'Waiting to upload', changing: 'Updating YouTube', scheduled: 'Ready on YouTube', held: 'On hold', live: 'Published', gone: 'No longer on YouTube' }
+const percent = v => Math.floor(100 * v.sent / v.size)
+function row(v) {
+  const stuck = v.stage === 'stuck'
+  return `<span class="what"><b>${esc(v.title || v.name)}</b><span>${esc(stuck ? v.problem : v.stage === 'uploading' ? `Uploading, ${percent(v)}%` : STAGE[v.stage])}</span>${v.stage === 'uploading' ? `<span class="bar"><i style="--p:${percent(v)}%"></i></span>` : ''}</span>
+    <span class="at">${v.at && !stuck && !v.hold ? `<b>${esc(clock(v.at))}</b><span>${esc(Day(v.at))}</span>` : ''}</span>`
 }
-/* rules:end */
-
-// --- Google ---------------------------------------------------------------
-
-const lost = tries => new Problem('Lost the connection to YouTube. This picks up again by itself.', Math.min(10 * 2 ** tries, 300))
-
-function refusal(status, text) {
-  let reason = '', message = `YouTube answered with error ${status}.`
-  try { const e = JSON.parse(text).error; message = e.message; reason = e.errors[0].reason } catch {}
-  if (status === 401) { access.until = 0; return new SignIn() }
-  if (LIMITS.includes(reason)) return new Problem("YouTube's daily limit is reached. This tries again every hour.", 3600)
-  if (status >= 500 || status === 408 || status === 429) return lost(2)
-  return new Problem(message)
+function form(v) {
+  const flow = state.videos.filter(x => !x.live && x.at && !x.hold && x.stage !== 'stuck'), i = flow.findIndex(x => x.id === v.id)
+  return `<form data-id="${esc(v.id)}">
+    <label>Title<input name="title" value="${esc(v.title)}" maxlength="100" required></label>
+    <label>Description<textarea name="description" maxlength="5000">${esc(v.description)}</textarea></label>
+    <label>Tags<input name="tags" value="${esc((v.tags || []).join(', '))}" placeholder="Separated by commas"></label>
+    <label>Goes out<input name="at" type="datetime-local" value="${v.at ? wall(v.at) : ''}"></label>
+    <div class="acts"><button class="main">Save</button>
+      ${i > 0 ? `<button type="button" data-do="swap" data-other="${esc(flow[i - 1].id)}" data-way="up">${icon('M12 19V5M6 11l6-6 6 6')}Sooner</button>` : ''}
+      ${i >= 0 && i < flow.length - 1 ? `<button type="button" data-do="swap" data-other="${esc(flow[i + 1].id)}" data-way="down">${icon('M12 5v14M6 13l6 6 6-6')}Later</button>` : ''}
+      ${v.title ? `<button type="button" data-do="hold">${v.hold ? 'Publish after all' : 'Hold'}</button>` : ''}
+      ${v.own ? '<button type="button" data-do="plan">Use the next free slot</button>' : ''}
+      <a class="button" target="_blank" rel="noopener" href="${v.yt ? `https://studio.youtube.com/video/${encodeURIComponent(v.yt)}/edit">Open in Studio` : `https://drive.google.com/file/d/${encodeURIComponent(v.id)}/view">Watch`}</a></div></form>`
 }
-
-async function api(method, path, params, body, headers) {
-  if (!signedIn()) throw new SignIn()
-  const json = body && !(body instanceof Blob)
-  const r = await fetch(`${API}${path}?${new URLSearchParams(params)}`, {
-    method, body: json ? JSON.stringify(body) : body,
-    headers: { Authorization: 'Bearer ' + access.token, ...(json && { 'Content-Type': 'application/json' }), ...headers },
-  }).catch(() => { throw lost(1) })
-  if (!r.ok) throw refusal(r.status, await r.text())
-  return r
-}
-
-async function listing(path, params) {
-  const items = []
-  for (let page = {}; page;) {
-    const got = await (await api('GET', '/youtube/v3/' + path, { ...params, ...page })).json()
-    items.push(...(got.items || []))
-    page = got.nextPageToken && { pageToken: got.nextPageToken }
-  }
-  return items
-}
-
-// Google only opens its window straight from a click, so call this first in a click handler.
-const askGoogle = prompt => new Promise((ok, no) => {
-  if (!window.google?.accounts?.oauth2) return no(Error("Google's sign-in could not load. Check the connection or an ad blocker, then reload."))
-  google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID, scope: SCOPE,
-    callback: r => {
-      if (r.error || !google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return no(Error('YouTube was not connected, because access was not allowed.'))
-      access = { token: r.access_token, until: Date.now() + (r.expires_in - 120) * 1000 }
-      ok()
-    },
-    error_callback: e => no(Error(e.type === 'popup_failed_to_open' ? 'The browser blocked the sign-in window. Allow pop-ups for this page and try again.' : 'The sign-in window was closed before it finished.')),
-  }).requestAccessToken({ prompt })
-})
-
-async function signIn(prompt = '') {
-  await askGoogle(prompt)
-  const [mine] = await listing('channels', { part: 'snippet,contentDetails', mine: true })
-  if (!mine) { access.until = 0; throw Error('That Google account has no YouTube channel. Sign in with the one that does.') }
-  if (options && options.id !== mine.id) {
-    // Videos queued for one channel must never go out on another.
-    for (const j of jobs) if (isActive(j) && !j.video_id) { stopSending(j); change(j, { status: 'draft', session: '', sent: 0, note: 'You switched channel, so this went back to drafts.' }) }
-  }
-  const pairs = (items, key = 'title') => items.map(i => [i.id, i.snippet[key]])
-  const [playlists, categories, languages] = await Promise.all([
-    listing('playlists', { part: 'snippet', mine: true, maxResults: 50 }),
-    listing('videoCategories', { part: 'snippet', regionCode: 'US', hl: 'en' }),
-    listing('i18nLanguages', { part: 'snippet', hl: 'en' })])
-  options = {
-    id: mine.id, title: mine.snippet.title, uploads: mine.contentDetails.relatedPlaylists.uploads, playlists: pairs(playlists),
-    categories: pairs(categories.filter(c => c.snippet.assignable)), languages: pairs(languages, 'name').sort((a, b) => a[1].localeCompare(b[1])),
-  }
-  store('channel', options)
-  $('drafts').replaceChildren() // rebuild the forms with this channel's playlists
-  for (const j of jobs) j.retryAt = 0
-  draw(); pump()
-  await loadOnline()
-}
-
-// shortcut: only the 50 latest uploads are searched for scheduled videos, page further if more are ever queued at once
-async function loadOnline() {
-  const latest = await (await api('GET', '/youtube/v3/playlistItems', { part: 'contentDetails', playlistId: options.uploads, maxResults: 50 })).json()
-  const ids = (latest.items || []).map(i => i.contentDetails.videoId)
-  const videos = ids.length ? await listing('videos', { part: 'snippet,status', id: ids.join() }) : []
-  online = videos.filter(v => v.status.publishAt && new Date(v.status.publishAt) > new Date()).sort((a, b) => a.status.publishAt.localeCompare(b.status.publishAt))
-  jobs = jobs.filter(j => j.status !== 'done' || !online.some(v => v.id === j.video_id)) // YouTube's own list takes over
-  store('jobs', jobs); draw()
-}
-
-// --- one video ------------------------------------------------------------
-
-function change(j, fields) { Object.assign(j, fields); store('jobs', jobs); draw() }
-
-async function start(j) {
-  const problems = check(j, files), file = files.get(j.id), body = metadata(j)
-  if (problems.length) throw new Problem(problems.join(' '))
-  const r = await api('POST', '/upload/youtube/v3/videos', { uploadType: 'resumable', part: Object.keys(body).join(), notifySubscribers: j.notify }, body,
-    { 'X-Upload-Content-Length': file.size, 'X-Upload-Content-Type': file.type || 'application/octet-stream' })
-  const session = r.headers.get('Location')
-  if (!session) throw new Problem('YouTube did not say where to send the video. Try again.')
-  if (j.status === 'queued') change(j, { session, reached: 0 })
-}
-
-const auth = () => signedIn() ? { Authorization: 'Bearer ' + access.token } : {} // the session address works on its own too
-
-// fetch can't report upload progress, so files go this way. Status 0 means the connection was lost.
-const transfer = (method, url, headers, body, progress, started) => new Promise((ok, no) => {
-  const x = new XMLHttpRequest()
-  x.open(method, url)
-  for (const [k, v] of Object.entries(headers)) x.setRequestHeader(k, v)
-  x.upload.onprogress = e => progress(e.loaded)
-  x.onload = () => ok({ status: x.status, text: x.responseText })
-  x.onerror = () => ok({ status: 0, text: '' })
-  x.onabort = () => no(new Cancelled())
-  started?.(x)
-  x.send(body)
-})
-
-async function put(j, from) {
-  const file = files.get(j.id)
-  const r = await transfer('PUT', j.session, { ...auth(), 'Content-Range': `bytes ${from}-${file.size - 1}/${file.size}` }, from ? file.slice(from) : file,
-    sent => { j.sent = Math.min(from + sent, file.size); draw() }, x => { sending = { id: j.id, x } }).finally(() => { sending = null })
-  if (r.status === 200 || r.status === 201) return JSON.parse(r.text).id
-  if (!r.status) throw lost(j.tries)
-  // Browsers silently resend after a dropped connection, and that copy can be refused.
-  // So ask YouTube where it stands a few times before believing a refusal.
-  const answer = r.status === 308 ? lost(0) : refusal(r.status, r.text)
-  throw answer.wait || j.tries >= 3 ? answer : lost(j.tries)
-}
-
-async function upload(j) {
-  const file = files.get(j.id)
-  // A file that moved or changed reads as a network error later, so find out now.
-  await file.slice(0, 1).arrayBuffer().catch(() => { files.delete(j.id); throw new Problem(`${j.file} moved or changed. Pick it again.`) })
-  // Always ask first: if the last answer got lost, the video may already be there.
-  const r = await fetch(j.session, { method: 'PUT', headers: { ...auth(), 'Content-Range': `bytes */${file.size}` } }).catch(() => { throw lost(j.tries) })
-  if (r.ok) return (await r.json()).id
-  if (r.status === 404 || r.status === 410) throw new Problem("The unfinished upload expired. Check YouTube Studio for this video, and schedule it again only if it isn't there.")
-  if (r.status !== 308) throw refusal(r.status, await r.text())
-  if (j.status !== 'uploading') throw new Cancelled()
-  if (passed(j)) throw new Problem('The publish time passed before the upload finished. Pick a later one.')
-  const range = r.headers.get('Range')
-  const from = range ? Number(range.split('-')[1]) + 1 : 0
-  if (from > j.reached) change(j, { reached: from, tries: 0 })
-  return put(j, from)
-}
-
-const setThumbnail = j => api('POST', '/upload/youtube/v3/thumbnails/set', { videoId: j.video_id }, files.get(j.thumbnail.key))
-async function setThumbnailAgain(j) {
-  const [v] = await listing('videos', { part: 'processingDetails', id: j.video_id })
-  const state = v?.processingDetails.processingStatus
-  if (state === 'processing') throw new Problem('Waiting for YouTube to process the video, to make sure the thumbnail sticks. Keep this page open.', 60)
-  if (state !== 'succeeded') throw new Problem('YouTube could not process this video.')
-  await setThumbnail(j)
-}
-const addToPlaylist = (j, playlistId) => api('POST', '/youtube/v3/playlistItems', { part: 'snippet' }, { snippet: { playlistId, resourceId: { kind: 'youtube#video', videoId: j.video_id } } })
-function addCaptions(j, c) {
-  const mark = crypto.randomUUID(), details = { snippet: { videoId: j.video_id, language: c.language, name: c.name } }
-  const body = new Blob([`--${mark}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(details)}\r\n--${mark}\r\nContent-Type: application/octet-stream\r\n\r\n`, files.get(c.key), `\r\n--${mark}--\r\n`])
-  return api('POST', '/upload/youtube/v3/captions', { uploadType: 'multipart', part: 'snippet' }, body, { 'Content-Type': `multipart/related; boundary=${mark}` })
-}
-
-// Each step is ticked off, so trying again never repeats one.
-async function finish(j) {
-  const steps = [...j.playlists.map(p => ['Playlist ' + p, () => addToPlaylist(j, p)]), ...j.captions.map(c => ['Captions ' + c.key, () => addCaptions(j, c), c.key])]
-  // YouTube can drop a Short's thumbnail that arrives before processing ends, so set it twice.
-  if (j.thumbnail) steps.push(['Thumbnail', () => setThumbnail(j), j.thumbnail.key], ['Thumbnail again', () => setThumbnailAgain(j), j.thumbnail.key])
-  const failed = []
-  for (const [name, step, key] of steps) {
-    if (j.finished.includes(name)) continue
-    try {
-      if (key && !files.has(key)) throw new Problem('the page was closed before this was done. Add it in YouTube Studio.')
-      await step()
-    } catch (e) {
-      if (!(e instanceof Problem) || e.wait) throw e
-      failed.push(`${name.split(' ')[0]}: ${e.message}`)
-      if (name === 'Thumbnail') break
-      continue
-    }
-    change(j, { finished: [...j.finished, name] })
-  }
-  if (failed.length) throw new Problem('The video is uploaded, but this part failed. ' + failed.join(' '))
-}
-
-async function work(j) {
-  try {
-    if (!j.video_id) {
-      if (!j.session) return await start(j)
-      change(j, { status: 'uploading', note: '' })
-      const video_id = await upload(j)
-      change(j, { video_id, session: '', status: 'finishing' })
-    }
-    await finish(j)
-    change(j, { status: 'done', note: '' })
-    loadOnline().catch(() => {}) // only a refresh of the list, the video itself is done
-  } catch (e) {
-    if (e instanceof Cancelled) return
-    if (e.wait) change(j, { note: e.message, retryAt: Date.now() + e.wait * 1000, tries: j.tries + 1 })
-    else change(j, { status: 'error', session: '', sent: 0, note: e instanceof Problem ? e.message : 'Something unexpected went wrong: ' + e.message })
-  }
-}
-
-// One upload at a time. All uploads are opened first, so a long queue doesn't need a new sign-in halfway.
-async function pump() {
-  if (busy) return
-  busy = true
-  try {
-    for (;;) {
-      const ready = jobs.filter(j => isActive(j) && (j.video_id || files.has(j.id)) && j.retryAt <= Date.now())
-      const next = ready.find(j => !j.video_id && !j.session) || ready.sort((a, b) => a.publishAt.localeCompare(b.publishAt))[0]
-      if (!next) break
-      await work(next)
-    }
-  } finally { busy = false }
-}
-
-function stopSending(j) { if (sending?.id === j.id) sending.x.abort() }
-function cancel(j) {
-  if (j.video_id || (j.sent && j.sent >= j.bytes)) throw Error('It has already reached YouTube. Delete it in YouTube Studio if you changed your mind.')
-  change(j, { status: 'draft', session: '', sent: 0, note: '' })
-  stopSending(j)
-}
-
-let awake = null // the screen lock, asked for or held
-function keepAwake() {
-  const needed = jobs.some(j => isActive(j) && files.has(j.id)), gone = () => { awake = null }
-  if (needed && !awake) awake = navigator.wakeLock?.request('screen').then(l => { l.onrelease = gone; return l }, gone)
-  if (!needed && awake) awake.then(l => l?.release())
-}
-
-// --- writing from the video -----------------------------------------------
-
-const ai = new Map() // per draft: what the AI has and sent back, only while the page is open
-const wait = ms => new Promise(ok => setTimeout(ok, ms))
-const within = (ms, promise, message) => Promise.race([promise, wait(ms).then(() => { throw Error(message) })])
-const NO_PICTURE = "This browser can't show this video, so choose an image for the thumbnail instead."
-
-function aiRefusal(status, text) {
-  let e = {}
-  try { e = [].concat(JSON.parse(text))[0].error } catch {}
-  if (e.details?.some(d => d.reason === 'API_KEY_INVALID')) { store('ai-key', null); return Error("Google doesn't know that key. Copy it again and paste the whole key.") }
-  if (status === 401) return Error("Google doesn't accept this key yet. A new key can take a minute to start working, so try again shortly.")
-  if (status === 429) return Error("The AI's free limit is used up for now. Try again in a minute, or tomorrow if it keeps saying this.")
-  if (status >= 500) return Error("Google's AI is busy. Try again in a minute.")
-  return Object.assign(Error(e.message || `Google's AI answered with error ${status}.`), { gone: status === 403 || status === 404 })
-}
-async function gemini(method, path, body, headers) {
-  const r = await fetch(AI + path, { method, body: body && JSON.stringify(body), headers: { 'x-goog-api-key': stored('ai-key'), ...(body && { 'Content-Type': 'application/json' }), ...headers } })
-    .catch(() => { throw Error("Lost the connection to Google's AI. Try again.") })
-  if (!r.ok) throw aiRefusal(r.status, await r.text())
-  return r
-}
-
-async function sendToAi(file, say) {
-  if (file.size > 2 * 2 ** 30) throw Error('This video is over 2 GB, which is too big for the AI. You can still fill it in yourself.')
-  const type = { 'video/quicktime': 'video/mov', 'video/x-m4v': 'video/mp4', '': 'video/mp4' }[file.type] || file.type
-  const start = await gemini('POST', '/upload/v1beta/files', { file: { display_name: 'video' } }, {
-    'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start', 'X-Goog-Upload-Header-Content-Length': file.size, 'X-Goog-Upload-Header-Content-Type': type })
-  const r = await transfer('POST', start.headers.get('X-Goog-Upload-URL'), { 'X-Goog-Upload-Offset': 0, 'X-Goog-Upload-Command': 'upload, finalize' }, file,
-    sent => say(`Showing the video to the AI, ${Math.min(100, Math.floor(100 * sent / file.size))}%`))
-  if (!r.status) throw Error("Lost the connection to Google's AI. Try again.")
-  if (r.status !== 200) throw aiRefusal(r.status, r.text)
-  let sent = JSON.parse(r.text).file
-  for (let i = 0; sent.state === 'PROCESSING' && i < 200; i++) { say('Getting the video ready'); await wait(3000); sent = await (await gemini('GET', '/v1beta/' + sent.name)).json() }
-  if (sent.state !== 'ACTIVE') throw Error("Google's AI couldn't open this video. You can still fill it in yourself.")
-  return sent
-}
-
-async function askAi(j, sent, seconds, again) {
-  const list = { type: 'array', items: { type: 'string' } }
-  const about = stored('about')
-  const prompt = `Watch this whole video, picture and sound, then write its YouTube listing.
-- titles: 3 different titles, each under 70 characters, that say what really happens and make people curious. Never promise something the video doesn't show.
-- description: a first line that makes people want to watch, then 2 or 3 short sentences about the video, then a last line with 3 fitting hashtags.
-- tags: 8 to 15 phrases people would search for, without #.
-- category: the one that fits best.
-- moments: 3 times, as MM:SS, that would make the best thumbnails: sharp, bright, a clear face or action, no blur, and different from each other.
-Write in the language spoken in the video, or in English if nobody speaks. Use plain, natural words. Never use < or >.${about ? `\nThe channel owner says: ${about}` : ''}${again ? `\nThe owner did not pick this version, so write something clearly different.\nTitle: ${j.title}\nDescription: ${j.description}` : ''}`
-  const got = await (await gemini('POST', `/v1beta/models/${AI_MODEL}:generateContent`, {
-    contents: [{ role: 'user', parts: [{ fileData: { fileUri: sent.uri, mimeType: sent.mimeType } }, { text: prompt }] }],
-    generationConfig: {
-      responseMimeType: 'application/json',
-      responseJsonSchema: {
-        type: 'object', required: ['titles', 'description', 'tags', 'category', 'moments'],
-        properties: { titles: list, description: { type: 'string' }, tags: list, category: { type: 'string', enum: options.categories.map(c => c[1]) }, moments: list },
-      },
-      ...(!(seconds < 1200) && { mediaResolution: 'MEDIA_RESOLUTION_LOW' }), // long videos only fit in low detail
-    },
-    store: false,
-  })).json()
-  const answer = got.candidates?.[0]
-  if (answer?.finishReason !== 'STOP') throw Error("The AI wouldn't write about this video. You can still fill it in yourself.")
-  try { return JSON.parse(answer.content.parts.filter(p => !p.thought).map(p => p.text || '').join('')) }
-  catch { throw Error('The AI sent back nothing usable. Try again.') }
-}
-
-const openVideo = file => within(10000, new Promise((ok, no) => {
-  const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, preload: 'auto', src: URL.createObjectURL(file) })
-  v.onloadedmetadata = () => ok(v); v.onerror = () => no(Error(NO_PICTURE))
-}), NO_PICTURE)
-
-// The picture a video is showing right now, as an image file for the thumbnail.
-async function grab(video) {
-  if (!video.videoWidth) throw Error(NO_PICTURE)
-  const shrink = Math.min(1, 1920 / Math.max(video.videoWidth, video.videoHeight)), c = document.createElement('canvas')
-  c.width = video.videoWidth * shrink; c.height = video.videoHeight * shrink
-  c.getContext('2d').drawImage(video, 0, 0, c.width, c.height)
-  return keep(new File([await new Promise(ok => c.toBlob(ok, 'image/jpeg', .92))], 'Moment from the video.jpg', { type: 'image/jpeg' }))
-}
-async function grabAt(video, seconds) {
-  await within(10000, new Promise(ok => { video.onseeked = ok; video.currentTime = Math.max(0, Math.min(seconds, video.duration - .1)) }), NO_PICTURE)
-  return grab(video)
-}
-
-const EVERYTHING = ['title', 'description', 'tags', 'categoryId']
-async function write(j, parts = EVERYTHING) {
-  if (!ai.has(j.id)) ai.set(j.id, {})
-  const s = ai.get(j.id), say = text => { s.say = text; showAi(j) }, all = parts === EVERYTHING
-  if (s.busy) return
-  if (!stored('ai-key')) { s.needsKey = true; showAi(j); return }
-  Object.assign(s, { busy: true, needsKey: false })
-  try {
-    const file = files.get(j.id)
-    if (!file) throw Error(`Pick ${j.file} again first, with Add videos.`)
-    say('Opening the video')
-    const video = await openVideo(file).catch(() => null)
-    s.sent ||= await sendToAi(file, say)
-    say('Watching your video. This can take a minute.')
-    const got = tidy(await askAi(j, s.sent, video?.duration, s.titles), options.categories)
-    if (!jobs.includes(j) || !canEdit(j)) return // scheduled or removed in the meantime
-    s.before = Object.fromEntries(parts.map(k => [k, j[k]]))
-    if (parts.includes('title')) s.titles = got.titles
-    const fresh = { ...got, title: got.titles[0], categoryId: got.categoryId || j.categoryId }
-    fill(j, Object.fromEntries(parts.map(k => [k, fresh[k]])))
-    say('Done. Read it through before you schedule.')
-    if (all && video) {
-      s.frames = []
-      for (const t of got.moments.slice(0, 3)) { s.frames.push(await grabAt(video, t)); showAi(j) }
-    }
-  } catch (e) {
-    if (e.gone) s.sent = null // Google only keeps the video for two days
-    s.needsKey = !stored('ai-key')
-    say(e.message)
-  } finally { s.busy = false; showAi(j) }
-}
-// Google deletes the video by itself after two days. This just doesn't wait for that.
-function forget(j) {
-  const s = ai.get(j.id)
-  if (s?.sent) gemini('DELETE', '/v1beta/' + s.sent.name).catch(() => {})
-  ai.delete(j.id)
-}
-
-// --- the page -------------------------------------------------------------
-
-function complain(message) { $('problem').textContent = message || ''; $('problem').hidden = !message }
-// Runs a button's work, blocks double clicks and shows what went wrong.
-async function press(button, action) {
-  complain(); button.disabled = true
-  try { await action() } catch (e) { complain(e.message) }
-  button.disabled = false
-}
-
-const localValue = iso => { if (!iso) return ''; const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) }
-const day = d => d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })
-const clock = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-const size = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB'
-const WORD = { public: 'Public', unlisted: 'Unlisted', private: 'Private' }
-
-function when(j) {
-  if (j.privacy !== 'schedule') return `<b>Now</b><span>${WORD[j.privacy]}</span>`
-  if (!j.publishAt) return '<b>--:--</b><span>No time yet</span>'
-  const d = new Date(j.publishAt)
-  return `<b>${clock(d)}</b><span>${day(d)}</span>`
-}
-// The button says exactly what will happen.
-function goText(j) {
-  if (j.privacy === 'public') return 'Publish now'
-  if (j.privacy !== 'schedule') return `Upload as ${WORD[j.privacy].toLowerCase()}`
-  const d = new Date(j.publishAt)
-  return j.publishAt ? `Schedule for ${day(d)}, ${clock(d)}` : 'Schedule'
-}
-function moreText(j) {
-  const n = tagList(j).length, name = options.categories.find(c => c[0] === j.categoryId)?.[1]
-  const facts = [name, n && `${n} tag${n > 1 ? 's' : ''}`, j.playlists.length && `${j.playlists.length} playlist${j.playlists.length > 1 ? 's' : ''}`,
-    j.synthetic && 'AI content declared', j.paid && 'paid promotion', j.captions.length && 'captions', j.translations.length && 'translations']
-  return facts.filter(Boolean).join(', ')
-}
-function progressText(j) {
-  if (isActive(j) && !j.video_id && !files.has(j.id)) return `Paused, because the page was closed. Press Add videos and pick ${j.file} again to continue`
-  if (j.status === 'queued') return 'Waiting to upload'
-  if (j.status === 'uploading') return `Uploading, ${Math.floor(100 * j.sent / j.bytes)}% of ${size(j.bytes)}`
-  if (j.status === 'finishing') return 'Uploaded. Adding the thumbnail, playlists and captions'
-  if (j.status === 'done') {
-    if (j.privacy !== 'schedule') return `Uploaded as ${WORD[j.privacy].toLowerCase()}`
-    return new Date(j.publishAt) > new Date() ? 'Uploaded. YouTube will make it public at this time' : 'Uploaded. Its publish time has passed'
-  }
-  return `${j.file}, ${size(j.bytes)}`
-}
-function picture(key) {
-  if (!pictures.has(key)) pictures.set(key, URL.createObjectURL(files.get(key)))
-  return pictures.get(key)
-}
-const studio = id => `<a class="button" target="_blank" rel="noopener" href="https://studio.youtube.com/video/${esc(id)}/edit">Open in Studio</a>`
-
-const picks = (list, chosen, blank) => (blank === undefined ? '' : `<option value="">${blank}</option>`) +
-  list.map(([v, t]) => `<option value="${esc(v)}" ${v === chosen ? 'selected' : ''}>${esc(t)}</option>`).join('')
-const tick = (name, on, text, type = 'checkbox', value = '') =>
-  `<label class="tick"><input type="${type}" name="${name}" value="${esc(value)}" ${on ? 'checked' : ''}><span>${text}</span></label>`
-
-function form(j) {
-  return `<form hidden>
-  <div class="watch">
-    ${files.has(j.id) ? `<video class="player" controls playsinline preload="metadata" src="${picture(j.id)}"></video>
-      <button type="button" data-do="frame">Use this moment as thumbnail</button>` : `<p>To see this video here, press Add videos and pick <b>${esc(j.file)}</b> again.</p>`}
-    <div class="frames"></div>
-    <div class="row"><button type="button" class="plain" data-do="thumbnail">${j.thumbnail && !files.has(j.thumbnail.key) ? 'Choose the thumbnail again' : 'Choose an image instead'}</button>
-      ${j.thumbnail ? '<button type="button" class="plain" data-do="nothumb">Remove thumbnail</button>' : ''}</div>
-  </div>
-  <div class="fields">
-    <div class="ai">
-      <div class="row"><button type="button" class="write" data-do="write">Write it for me</button>
-        <span class="say" role="status"></span><button type="button" class="plain" data-do="undo" hidden>Undo</button></div>
-      <div class="key" hidden>
-        <p><b>First, get your free key.</b> Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>, press <b>Create API key</b>, copy the key and paste it here.</p>
-        <div class="row"><input type="password" data-key autocomplete="off" aria-label="Google AI key" placeholder="Paste your key"><button type="button" class="write" data-do="savekey">Save and write</button></div>
-        <p class="hint">The key stays on this device. On the free plan, Google may use what you send to improve its products.</p>
-      </div>
-      <input data-about aria-label="Anything the AI should know" placeholder="Anything it should know? Names, style, links (optional)" value="${esc(stored('about') || '')}">
-    </div>
-    <div class="field"><div class="label"><label for="t-${j.id}">Title</label><button type="button" class="plain" data-do="again" data-part="title" hidden>New ideas</button></div>
-      <input id="t-${j.id}" name="title" maxlength="100" value="${esc(j.title)}"></div>
-    <div class="ideas"></div>
-    <div class="field"><div class="label"><label for="d-${j.id}">Description</label><button type="button" class="plain" data-do="again" data-part="description" hidden>Write another</button></div>
-      <textarea id="d-${j.id}" name="description" maxlength="5000">${esc(j.description)}</textarea></div>
-    <div class="grid">
-      <label class="field">Publish<select name="privacy">${picks([['schedule', 'At a set time'], ['public', 'Right away'], ['unlisted', 'Unlisted, only with the link'], ['private', 'Private, only you']], j.privacy)}</select></label>
-      <label class="field" data-time>Date and time<input type="datetime-local" name="publishAt" value="${localValue(j.publishAt)}"></label>
-    </div>
-    <fieldset><legend>Is it made for kids?</legend><div class="row">
-      ${tick('kids-' + j.id, j.kids === 'yes', 'Yes', 'radio', 'yes')}${tick('kids-' + j.id, j.kids === 'no', 'No', 'radio', 'no')}</div></fieldset>
-    <details><summary>More options <span class="hint" data-more></span></summary>
-      <div class="grid">
-        <label class="field wide">Tags, separated by commas<input name="tags" value="${esc(j.tags)}"></label>
-        <label class="field">Category<select name="categoryId">${picks(options.categories, j.categoryId)}</select></label>
-        <fieldset><legend>Playlists</legend><div class="ticks">
-          ${options.playlists.map(([v, t]) => tick('playlists', j.playlists.includes(v), esc(t), 'checkbox', v)).join('') || '<span class="hint">This channel has no playlists.</span>'}</div></fieldset>
-        <div class="wide">${tick('notify', j.notify, 'Notify subscribers')}
-          ${tick('synthetic', j.synthetic, 'Has realistic altered or AI-made content')}
-          ${tick('paid', j.paid, 'Has a paid promotion')}
-          ${tick('embeddable', j.embeddable, 'Allow embedding on other sites')}
-          ${tick('stats', j.stats, 'Show extended statistics publicly')}</div>
-        <label class="field">Title and description language<select name="language">${picks(options.languages, j.language, 'Not set')}</select></label>
-        <label class="field">Video language<select name="audioLanguage">${picks(options.languages, j.audioLanguage, 'Not set')}</select></label>
-        <label class="field">License<select name="license">${picks([['youtube', 'Standard YouTube License'], ['creativeCommon', 'Creative Commons']], j.license)}</select></label>
-        <label class="field">Brand partner<input name="partner" value="${esc(j.partner)}" placeholder="@handle or channel ID"></label>
-        <label class="field">Recording date<input type="date" name="recordingDate" value="${esc(j.recordingDate)}"></label>
-        <label class="field">Recording place<input name="place" value="${esc(j.place)}"></label>
-        <label class="field">Latitude<input name="latitude" inputmode="decimal" value="${esc(j.latitude)}"></label>
-        <label class="field">Longitude<input name="longitude" inputmode="decimal" value="${esc(j.longitude)}"></label>
-      </div>
-      <div>Caption files
-        ${j.captions.map(c => `<div class="extra" data-caption="${esc(c.key)}">
-          <select data-k="language" aria-label="Caption language">${picks(options.languages, c.language, 'Language')}</select>
-          <input data-k="name" aria-label="Caption track name" placeholder="Track name (optional)" value="${esc(c.name)}" maxlength="150">
-          <button type="button" data-do="drop">Remove</button><span class="hint wide">${esc(c.file)}</span></div>`).join('')}
-        <div style="margin-top:8px"><button type="button" data-do="captions">Add caption file</button></div></div>
-      <div>Translations of the title and description
-        ${j.translations.map(t => `<div class="extra" data-translation>
-          <select data-k="language" aria-label="Translation language">${picks(options.languages, t.language, 'Language')}</select>
-          <div style="display:grid;gap:6px"><input data-k="title" aria-label="Translated title" placeholder="Title" maxlength="100" value="${esc(t.title)}">
-          <textarea data-k="description" aria-label="Translated description" placeholder="Description" maxlength="5000" style="min-height:70px">${esc(t.description)}</textarea></div>
-          <button type="button" data-do="drop">Remove</button></div>`).join('')}
-        <div style="margin-top:8px"><button type="button" data-do="translate">Add translation</button></div></div>
-      <div class="row"><button type="button" class="plain" data-do="copy">Use these options for all drafts</button><button type="button" class="plain" data-do="newkey">Change the AI key</button></div>
-    </details>
-    <div class="row"><button type="button" class="main" data-do="queue"></button><button type="button" class="plain" data-do="remove">Remove</button></div>
-  </div>
-</form>`
-}
-
-function card(j) {
-  const li = document.createElement('li')
-  li.className = 'job'; li.id = 'job-' + j.id; li.dataset.status = j.status
-  const acts = canEdit(j) ? '<button data-do="edit" aria-expanded="false">Open</button>'
-    : j.status === 'error' ? `${studio(j.video_id)}<button data-do="queue">Try again</button><button class="plain" data-do="remove">Remove</button>`
-    : j.status === 'done' ? `${studio(j.video_id)}<button class="plain" data-do="remove">Remove from list</button>`
-    : j.video_id ? studio(j.video_id) : '<button data-do="cancel">Cancel</button>'
-  const art = j.thumbnail && files.has(j.thumbnail.key) ? `<img class="art" alt="" src="${picture(j.thumbnail.key)}">`
-    : files.has(j.id) ? `<video class="art" muted playsinline preload="metadata" tabindex="-1" aria-hidden="true" src="${picture(j.id)}#t=0.5"></video>` : '<span class="art"></span>'
-  li.innerHTML = `<div class="top"><div class="when"></div>${art}
-    <div class="what"><p class="name"></p><p class="file"></p><p class="note" role="status"></p>
-    ${j.status === 'uploading' ? '<progress max="100" aria-label="Upload progress"></progress>' : ''}</div>
-    <div class="acts">${acts}</div></div>${canEdit(j) ? form(j) : ''}`
-  label(li, j)
-  refresh(li, j)
-  return li
-}
-// The parts of a card that repeat what is in the fields.
-function label(li, j) {
-  li.querySelector('.when').innerHTML = when(j)
-  li.querySelector('.name').textContent = j.title || 'Untitled'
-  const f = li.querySelector('form')
-  if (!f) return
-  f.querySelector('[data-do=queue]').textContent = goText(j)
-  f.querySelector('[data-more]').textContent = moreText(j)
-  f.querySelector('[data-time]').hidden = j.privacy !== 'schedule'
-  for (const b of f.querySelectorAll('[data-idea]')) b.setAttribute('aria-pressed', b.textContent === j.title)
-}
-function refresh(li, j) {
-  li.querySelector('.file').textContent = progressText(j)
-  const note = li.querySelector('.note')
-  if (note.textContent !== j.note) note.textContent = j.note
-  const bar = li.querySelector('progress')
-  if (bar) bar.value = 100 * j.sent / j.bytes
-}
-function showAi(j) {
-  const f = $('job-' + j.id)?.querySelector('form'), s = ai.get(j.id) || {}
-  if (!f) return
-  const say = s.say || 'Watches the video, then fills in the title, description and tags.'
-  if (f.querySelector('.say').textContent !== say) f.querySelector('.say').textContent = say
-  f.querySelector('[data-do=write]').disabled = !!s.busy
-  f.querySelector('[data-do=undo]').hidden = s.busy || !s.before
-  f.querySelector('.key').hidden = !s.needsKey
-  for (const b of f.querySelectorAll('[data-do=again]')) { b.hidden = !s.titles; b.disabled = !!s.busy }
-  f.querySelector('.ideas').innerHTML = (s.titles || []).map(t => `<button type="button" data-do="idea" data-idea>${esc(t)}</button>`).join('')
-  f.querySelector('.frames').innerHTML = (s.frames || []).map((t, i) => `<button type="button" data-do="pickframe" data-frame="${i}" aria-pressed="${j.thumbnail?.key === t.key}"><img alt="Thumbnail idea ${i + 1}" src="${picture(t.key)}"></button>`).join('')
-  label($('job-' + j.id), j)
-}
-// Puts new values into a draft and its open form, without rebuilding it.
-function fill(j, fields) {
-  change(j, { ...fields, note: '' })
-  const li = $('job-' + j.id)
-  for (const k in fields) { const e = li.querySelector(`[name=${k}]`); if (e) e.value = k === 'publishAt' ? localValue(j[k]) : j[k] }
-  label(li, j)
-}
-// One draft is open at a time. (Not called open: Google's sign-in needs the browser's own window.open.)
-function expand(j, on = true) {
-  for (const li of $('drafts').children) {
-    const f = li.querySelector('form'), b = li.querySelector('[data-do=edit]'), show = on && li.id === 'job-' + j?.id
-    if (!f || f.hidden === !show) continue
-    f.hidden = !show
-    if (!show) f.querySelector('.player')?.pause()
-    b.textContent = show ? 'Close' : 'Open'; b.setAttribute('aria-expanded', show)
-  }
-}
-function redraw(j) {
-  const old = $('job-' + j.id), more = old.querySelector('details')?.open, was = old.querySelector('form')?.hidden === false
-  const li = card(j), player = old.querySelector('.player')
-  if (player && li.querySelector('.player')) li.querySelector('.player').replaceWith(player) // keeps its place in the video
-  if (more && li.querySelector('details')) li.querySelector('details').open = true
-  old.replaceWith(li)
-  showAi(j)
-  if (was) expand(j)
-}
-
 function draw() {
-  $('setup').hidden = !!options
-  $('planner').hidden = $('switch').hidden = !options
-  if (!options) return
-  $('channel').textContent = options.title
-  const drafts = jobs.filter(isDraft)
-  const sent = jobs.filter(j => !isDraft(j)).sort((a, b) => a.publishAt.localeCompare(b.publishAt))
-  for (const [list, box] of [[drafts, $('drafts')], [sent, $('sent')]]) {
-    list.forEach((j, i) => {
-      let li = $('job-' + j.id), fresh = !li || li.dataset.status !== j.status || li.parentNode !== box
-      if (fresh) { li?.remove(); li = card(j) } else refresh(li, j)
-      if (box.children[i] !== li) box.insertBefore(li, box.children[i] || null)
-      if (fresh) showAi(j)
+  const on = Boolean(home && state?.settings && !guest)
+  document.body.className = [on ? 'on' : 'new', ...['thinking', 'happy'].filter(c => document.body.classList.contains(c))].join(' ')
+  for (const id of ['pause', 'gear', 'sub', 'talk', 'videos', 'history']) $(id).hidden = !on
+  $('channel').innerHTML = on && state.channel ? `${state.channel.picture ? `<img src="${esc(state.channel.picture)}" alt="">` : ''}<b>${esc(state.channel.title)}</b>` : ''
+  $('step').hidden = on
+  if (!on) return drawStep()
+  const s = state.settings, sending = state.videos.find(v => v.stage === 'uploading')
+  document.body.classList.toggle('asleep', !s.on)
+  document.body.classList.toggle('busy', Boolean(sending) && s.on)
+  if (sending) $('orb').style.setProperty('--p', percent(sending))
+  $('pause').innerHTML = s.on ? 'Pause' : 'Wake up'
+  speak(reply || news())
+  $('sub').innerHTML = `<span>${state.rest > Date.now() + 3e5 ? `Waiting for YouTube's limit until ${esc(clock(state.rest))}` : `Watching ${esc(s.folderName)}${state.ran ? `, checked ${ago(state.ran)}` : ''}`}</span><button class="quiet" data-do="look">${icon('M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7')}Check now</button>`
+  $('mine').hidden = !(reply && chat.length)
+  $('mine').textContent = chat.findLast(c => c.me)?.text || ''
+  if (!$('chips').innerHTML) $('chips').innerHTML = ["What's going out this week?", 'Post every day at 6 pm', 'Hold the next video'].map(t => `<button type="button" data-do="chip">${esc(t)}</button>`).join('')
+  $('log').innerHTML = state.log.map(l => `<li><time>${esc(ago(l.at))}</time><span>${esc(l.text)}</span></li>`).join('') || '<li><span></span><span>Nothing yet.</span></li>'
+  drawWeek($('week'), s)
+  drawList()
+}
+function drawWeek(el, s) {
+  const shown = JSON.stringify([s.days, s.times])
+  if (el.dataset.shown === shown) return
+  el.dataset.shown = shown
+  const first = new Intl.Locale(navigator.language).getWeekInfo?.().firstDay ?? 1
+  el.querySelector('.days').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => (i + first) % 7).map(d => `<button type="button" data-do="day" data-day="${d}" aria-pressed="${s.days.includes(d)}" aria-label="${DAYS[d]}">${DAYS[d].slice(0, 2)}</button>`).join('')
+  el.querySelector('.times').innerHTML = `<span>at</span>${s.times.map((t, i) => `<span class="time"><input type="time" value="${esc(t)}" data-time="${i}" aria-label="Time ${i + 1}" required><button type="button" data-do="notime" data-time="${i}" aria-label="Remove ${esc(t)}">${icon('M7 7l10 10M17 7L7 17')}</button></span>`).join('')}<button type="button" class="quiet" data-do="addtime">${icon('M12 5v14M5 12h14')}Add a time</button>`
+}
+function drawList() {
+  const now = Date.now(), groups = [
+    ['Needs you', state.videos.filter(v => v.stage === 'stuck')], ['Going out', state.videos.filter(v => !v.live && !['stuck', 'held'].includes(v.stage))],
+    ['On hold', state.videos.filter(v => v.stage === 'held')], ['Out', state.videos.filter(v => v.live).sort((a, b) => b.at - a.at)],
+  ].filter(g => g[1].length)
+  const want = groups.map(([name, list]) => name + list.map(v => v.id)).join('|'), have = new Map([...$('groups').querySelectorAll('li')].map(li => [li.dataset.id, li]))
+  const lis = new Map(state.videos.map(v => {
+    const li = have.get(v.id) || Object.assign(document.createElement('li'), { innerHTML: '<button class="row" data-do="open"><span class="pic"></span><span class="rest"></span></button><div class="fold"><div></div></div>' })
+    const html = row(v), top = li.firstChild
+    li.dataset.id = v.id
+    li.style.viewTransitionName = 'v' + v.id.replace(/[^\w-]/g, '')
+    li.className = [v.stage, v.live && 'out', open === v.id && 'open'].filter(Boolean).join(' ')
+    if (li.shown !== html) { top.lastChild.innerHTML = html; li.shown = html }
+    if (pics[v.id] && !top.firstChild.firstChild) top.firstChild.append(image(v.id))
+    if (!v.live) top.setAttribute('aria-expanded', open === v.id)
+    const inner = li.querySelector('.fold > div'), fresh = JSON.stringify([v.title, v.description, v.tags, v.at, v.hold, v.yt])
+    if (open === v.id && inner.dataset.for !== fresh && !(inner.contains(document.activeElement) && document.activeElement.matches('input, textarea'))) { inner.innerHTML = form(v); inner.dataset.for = fresh }
+    return [v.id, li]
+  }))
+  if ($('groups').dataset.shown !== want) {
+    $('groups').dataset.shown = want
+    $('groups').replaceChildren(...groups.map(([name, list]) => {
+      const g = Object.assign(document.createElement('div'), { className: 'group', innerHTML: `<h2>${name}</h2><ul></ul>` })
+      g.lastChild.append(...list.map(v => lis.get(v.id)))
+      return g
+    }))
+  }
+}
+
+// ---------- setting it up, one question at a time
+
+const keep = fields => { Object.assign(setup, fields); store('agent-setup', setup) }
+const LINES = {
+  1: 'Put your videos in a Google Drive folder. I take it from there.', 2: 'When should they go out?', 3: 'Now give me a home in your Google account.',
+  4: () => guest ? `Control the agent of ${state.channel.title} from this device?` : `Is ${state.channel.title} the right channel?`,
+}
+let drawn = ''
+function drawStep() {
+  const step = (state?.channel && (guest || home)) ? 4 : setup.step
+  speak(reply || (typeof LINES[step] === 'function' ? LINES[step]() : LINES[step]))
+  const el = $('step'), now = step + JSON.stringify(step === 2 ? setup : 0)
+  if (drawn === now) return
+  const fresh = drawn[0] !== String(step)
+  drawn = now
+  if (step === 1) el.innerHTML = `<form data-step="1"><input id="folder" type="url" inputmode="url" aria-label="Link of your Drive folder" placeholder="Paste the folder's link" value="${setup.folder ? `https://drive.google.com/drive/folders/${esc(setup.folder)}` : ''}" required><button class="main">Next</button></form>
+    <div class="pair"><div><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i><b>Snow day.mp4</b><div>the video</div></div><div><b>Snow day</b><div>a Google Doc with the same name</div><p style="margin-top:8px">Title: …<br>Description: …<br>Tags: …<br>Publish: 25 Dec, 6 pm</p></div></div>
+    <p class="hint">A picture with the same name becomes the thumbnail. One sheet for all videos, or a subfolder for each, works too. Leave out “Publish” and I pick the next free slot.</p>
+    <button type="button" data-do="template">Copy the document template</button><p class="hint"><a href="upload.html">Upload from this device instead</a></p>`
+  if (step === 2) {
+    if (fresh) el.innerHTML = `<div class="wide" id="when" style="display:grid;gap:14px"><div class="days"></div><div class="times" style="justify-content:center"></div></div><h2>Are they made for kids?</h2><div class="choice"><button type="button" data-do="kids" data-kids="yes">Yes, for kids</button><button type="button" data-do="kids" data-kids="">No</button></div><p class="hint">YouTube requires this answer. A document can say otherwise for one video with “Kids: no”.</p><div class="acts"><button type="button" class="quiet" data-do="back">Back</button><button type="button" class="main" data-do="next">Next</button></div>`
+    drawWeek($('when'), setup)
+    el.querySelectorAll('[data-kids]').forEach(b => b.setAttribute('aria-pressed', setup.kids === Boolean(b.dataset.kids)))
+  }
+  if (step === 3) {
+    prepare()
+    el.innerHTML = `<p>I'm a small script that only you own. I work in Google's cloud, so your devices can be off. This takes about three minutes, once, and is easiest on a computer.</p>
+    <ol class="how">
+      <li><div><p>Open a new script, signed in to the account that owns your channel.</p><div class="acts"><a class="button" data-did target="_blank" rel="noopener" href="https://script.google.com/home/projects/create">Open Apps Script</a></div></div></li>
+      <li><div><p>There, open <b>Project Settings</b> (the gear on the left) and tick <b>Show “appsscript.json” manifest file in editor</b>.</p></div></li>
+      <li><div><p>Go back to the <b>Editor</b>, open <b>appsscript.json</b>, and replace everything in it with this.</p><div class="acts"><button type="button" data-do="copy" data-part="0">Copy the permissions</button></div></div></li>
+      <li><div><p>Open <b>Code.gs</b>, replace everything in it with this, and press <b>Save</b>.</p><div class="acts"><button type="button" data-do="copy" data-part="1">Copy the agent</button></div></div></li>
+      <li><div><p>Press <b>Deploy</b>, then <b>New deployment</b>. If it asks, the type is <b>Web app</b>, it runs as <b>Me</b>, and <b>Anyone</b> has access. Press <b>Deploy</b> and authorize it.</p><p>“Anyone” only lets this page reach me. I ignore everyone who doesn't have the key in your copy.</p><p>Google warns that it hasn't verified the app, because it's your own private copy. Choose <b>Advanced</b>, then <b>Go to Untitled project</b>, and tick every box.</p></div></li>
+      <li><div><p>Copy the <b>Web app URL</b> it shows and paste it here.</p><form data-step="3" style="margin-top:10px"><input id="address" aria-label="Web app URL" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" required><button class="main">Connect</button></form></div></li>
+    </ol><button type="button" class="quiet" data-do="back">Back</button>`
+  }
+  if (step === 4) el.innerHTML = `${state.channel.picture ? `<img src="${esc(state.channel.picture)}" alt="" width="88" height="88" style="border-radius:50%">` : ''}
+    <p>${guest ? 'Only say yes if this link came from you.' : `I'll upload what I find in your folder and publish it on your plan, without asking each time.${stored('ai-key') ? ' Your Gemini key goes along, so I understand what you tell me.' : ''}`}</p>
+    <div class="acts"><button type="button" class="quiet" data-do="wrong">${guest ? 'No' : "No, it's another one"}</button><button type="button" class="main" data-do="start">${guest ? 'Yes, connect' : 'Yes, start working'}</button></div>`
+}
+async function prepare() {
+  if (code) return
+  if (!setup.key) keep({ key: [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('') })
+  try {
+    const [rights, script] = await Promise.all(['appsscript.json', 'agent.gs'].map(async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.text() }))
+    code = [rights, script.replace("const KEY = ''", `const KEY = '${setup.key}'`)]
+  } catch { oops("I couldn't load my own code. Check your connection and reload the page.") }
+}
+async function copied(button, text) {
+  try { await navigator.clipboard.writeText(text) } catch { return oops('Your browser blocked copying. Allow it for this page and try again.') }
+  const was = button.innerHTML
+  button.innerHTML = icon('M5 13l5 5L19 7') + 'Copied'
+  button.closest('.how li')?.classList.add('did')
+  gulp()
+  setTimeout(() => { button.innerHTML = was }, 1800)
+}
+const busyButton = async (button, work) => { button.disabled = true; document.body.classList.add('thinking'); try { return await work() } catch (e) { oops(e.message) } finally { button.disabled = false; if (!thinking) document.body.classList.remove('thinking') } }
+
+const SUBMIT = {
+  1(f) {
+    const link = f.elements.folder.value, id = link.match(/folders\/([\w-]{10,})/)?.[1] || link.match(/[?&]id=([\w-]{10,})/)?.[1]
+    if (!id) return oops(/\/file\/|docs\.google/.test(link) ? 'That link is for one file. Open the folder in Drive and copy its link.' : "That doesn't look like a Drive folder link. In Drive, choose Share, then Copy link.")
+    keep({ folder: id, step: 2 }); oops(''); fly(f.elements.folder, 'Drive folder').then(cheer); draw()
+  },
+  async 3(f, button) {
+    const id = f.elements.address.value.match(/\/s\/([\w-]{20,})\/exec/)?.[1]
+    if (!id) return oops('That isn\'t the Web app URL. It ends with “/exec”, and the deployment window shows it.')
+    await busyButton(button, async () => {
+      const got = await agent('hello', {}, { id, key: setup.key })
+      home = { id, key: setup.key }; store('agent', home); state = got; oops(''); draw(); cheer()
     })
-    while (box.children.length > list.length) box.lastChild.remove()
-  }
-  const elsewhere = online.filter(v => !jobs.some(j => j.video_id === v.id))
-  $('online').innerHTML = elsewhere.map(v => `<li class="job"><div class="top"><div class="when">${when({ privacy: 'schedule', publishAt: v.status.publishAt })}</div>
-    <span class="art">${v.snippet.thumbnails?.medium ? `<img class="art" alt="" src="${esc(v.snippet.thumbnails.medium.url)}" onerror="this.remove()">` : ''}</span><div class="what"><p class="name">${esc(v.snippet.title)}</p></div>
-    <div class="acts">${studio(v.id)}</div></div></li>`).join('')
-  $('drop').hidden = jobs.some(j => j.status !== 'done')
-  $('add').hidden = !$('drop').hidden
-  $('drafts-part').hidden = !drafts.length
-  $('sent-part').hidden = !sent.length
-  $('online-part').hidden = !elsewhere.length
-  $('many').hidden = drafts.length < 2
-  $('all').textContent = `Schedule all ${drafts.length}`
-  if (document.activeElement !== $('first')) $('first').value = localValue(drafts.find(j => j.privacy === 'schedule')?.publishAt)
-  askToSignIn()
-  keepAwake()
-}
-function askToSignIn() {
-  $('resume').hidden = !options || signedIn()
-  const text = jobs.some(isActive) ? "Google's sign-in ran out. Sign in to finish your uploads." : 'Sign in to see what is already scheduled.'
-  if ($('resume').firstChild.textContent !== text) $('resume').firstChild.textContent = text // changing it makes screen readers speak
+  },
 }
 
-function values(f) {
-  const v = {}, rows = kind => [...f.querySelectorAll(`[data-${kind}]`)]
-  const inside = row => Object.fromEntries([...row.querySelectorAll('[data-k]')].map(e => [e.dataset.k, e.value]))
-  for (const e of f.querySelectorAll('[name]')) {
-    if (e.type === 'radio' || e.name === 'playlists') continue
-    v[e.name] = e.type === 'checkbox' ? e.checked : e.value
-  }
-  const j = find(f.closest('.job').id.slice(4))
-  v.playlists = [...f.querySelectorAll('[name=playlists]:checked')].map(e => e.value)
-  v.kids = f.querySelector('[type=radio]:checked')?.value || ''
-  v.publishAt = v.publishAt ? new Date(v.publishAt).toISOString() : ''
-  v.latitude = v.latitude.trim(); v.longitude = v.longitude.trim()
-  v.captions = rows('caption').map(r => ({ ...j.captions.find(c => c.key === r.dataset.caption), ...inside(r) }))
-  v.translations = rows('translation').map(inside)
-  return v
+// ---------- everything you can press
+
+let planning
+function plan(change) { // days and times: shown at once, sent when you stop tapping
+  const s = state?.settings || setup, next = { days: s.days, times: s.times, ...change }
+  if (!next.days.length || !next.times.length) return false
+  buzz(6)
+  if (!state?.settings) { keep(next); draw(); return true }
+  Object.assign(s, next); turn++; draw()
+  clearTimeout(planning)
+  planning = setTimeout(() => act('setup', { settings: next }).catch(() => {}), 900)
+  return true
 }
-$('drafts').addEventListener('input', e => {
-  if ('key' in e.target.dataset) return
-  if ('about' in e.target.dataset) {
-    store('about', e.target.value.trim())
-    for (const i of document.querySelectorAll('[data-about]')) if (i !== e.target) i.value = e.target.value
-    return
-  }
-  const li = e.target.closest('.job'), j = find(li.id.slice(4))
-  change(j, { ...values(li.querySelector('form')), note: '' })
-  label(li, j)
+async function fly(from, text) {
+  const a = from.getBoundingClientRect(), b = $('orb').getBoundingClientRect(), el = Object.assign(document.createElement('div'), { className: 'fly', textContent: text })
+  if (calm.matches) return
+  el.style.left = a.x + 'px'; el.style.top = a.y + 'px'
+  document.body.append(el)
+  await move(el, [{ transform: 'none', opacity: 1 }, { transform: `translate(${b.x + b.width / 2 - a.x - el.offsetWidth / 2}px, ${b.y + b.height / 2 - a.y - 20}px) scale(.15)`, opacity: .3 }], 480, 'cubic-bezier(.5,0,.7,.4)')
+  el.remove()
+  gulp()
+}
+async function tell(text) {
+  if (thinking) return
+  if (!state.ai) { settings(); return oops('To understand you I need a free Gemini key. Add it here in Settings.') }
+  chat.push({ me: true, text })
+  const mine = ++turn, before = chat.slice(-7, -1)
+  oops(''); $('mine').textContent = text; $('mine').hidden = false
+  fly($('words'), text); think(true)
+  try { const got = await agent('say', { text, before }); chat.push({ text: got.reply }); think(false); reply = got.reply; if (mine === turn) show(got); else draw() }
+  catch (e) { chat.pop(); think(false); $('mine').hidden = true; $('words').value ||= text; oops(e.message) }
+}
+function settings() {
+  const s = state.settings, d = $('settings')
+  const toggle = (name, title, about, on) => `<label class="switch"><span>${title}<small>${about}</small></span><input type="checkbox" role="switch" name="${name}" ${on ? 'checked' : ''}></label>`
+  d.innerHTML = `<form method="dialog"><div class="head"><h2>Settings</h2><button class="quiet" value="close" formnovalidate aria-label="Close">${icon('M6 6l12 12M18 6L6 18')}</button></div>
+    <label>Drive folder<input name="folder" value="https://drive.google.com/drive/folders/${esc(s.folder)}" required></label>
+    ${toggle('kids', 'Made for kids', 'For every video that doesn\'t say otherwise', s.kids)}
+    ${toggle('synthetic', 'Realistic AI scenes or voices', 'YouTube shows a label on these videos', s.synthetic)}
+    <label>Category<select name="category">${Object.entries({ 1: 'Film & Animation', 2: 'Autos & Vehicles', 10: 'Music', 15: 'Pets & Animals', 17: 'Sports', 19: 'Travel & Events', 20: 'Gaming', 22: 'People & Blogs', 23: 'Comedy', 24: 'Entertainment', 25: 'News & Politics', 26: 'Howto & Style', 27: 'Education', 28: 'Science & Technology' }).map(([id, n]) => `<option value="${id}" ${id === s.category ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <label>Gemini key<input name="aiKey" type="password" autocomplete="off" placeholder="${state.ai ? 'Saved. Paste a new one to replace it' : 'Paste your key'}"><span class="hint">Lets me understand what you tell me, and documents without labels. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key</a></span></label>
+    <button class="main" value="save">Save</button>
+    <div class="acts"><button type="button" data-do="share">Copy link for my phone</button><a class="button" href="upload.html">Upload from this device</a><button type="button" class="quiet" data-do="leave">Disconnect this device</button></div>
+    <p class="hint">Whoever has the phone link can control your agent, so send it only to yourself. To stop the agent for good, delete its project in <a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script</a>.</p></form>`
+  d.showModal()
+}
+$('settings').addEventListener('close', () => {
+  const d = $('settings'), f = d.querySelector('form')
+  if (d.returnValue !== 'save') return
+  const folder = f.elements.folder.value.match(/folders\/([\w-]{10,})/)?.[1]
+  if (!folder) return oops("That doesn't look like a Drive folder link, so I kept your settings as they were.")
+  act('setup', { settings: { folder, kids: f.elements.kids.checked, synthetic: f.elements.synthetic.checked, category: f.elements.category.value }, aiKey: f.elements.aiKey.value.trim() }).then(cheer).catch(() => {})
 })
-$('drafts').addEventListener('submit', e => e.preventDefault())
 
-const pick = (accept, multiple) => new Promise(ok => {
-  const i = Object.assign(document.createElement('input'), { type: 'file', accept, multiple: !!multiple, hidden: true })
-  const done = () => { i.remove(); ok([...i.files]) }
-  i.onchange = done; i.oncancel = done
-  document.body.append(i); i.click()
-})
-function keep(file) { const key = crypto.randomUUID(); files.set(key, file); return { key, file: file.name } }
-
-// The next free time: one gap after the last video, at the same hour. The first one goes out tomorrow at 18:00.
-const gap = () => Number(stored('gap')) || 24
-function nextTime() {
-  const taken = [...jobs.filter(j => j.privacy === 'schedule' && j.publishAt).map(j => j.publishAt), ...online.map(v => v.status.publishAt)].sort()
-  const d = taken.length ? new Date(taken.at(-1)) : new Date(new Date().setHours(18, 0, 0, 0))
-  do d.setHours(d.getHours() + gap()); while (d < Date.now() + 36e5)
-  return d.toISOString()
+const DO = {
+  async look(b) {
+    if (!state?.settings) return gulp()
+    gulp(); reply = ''
+    const button = document.querySelector('#sub button'); button.classList.add('spin')
+    await act('look').catch(() => {}); button.classList.remove('spin')
+  },
+  pause() { state.settings.on = !state.settings.on; say(''); draw(); gulp(); act('setup', { settings: { on: state.settings.on } }).catch(() => {}) },
+  settings, chip: b => tell(b.textContent),
+  day(b) { const s = state?.settings || setup, d = Number(b.dataset.day); plan({ days: s.days.includes(d) ? s.days.filter(x => x !== d) : [...s.days, d].sort() }) || (b.classList.add('shake'), setTimeout(() => b.classList.remove('shake'), 400)) },
+  notime(b) { const s = state?.settings || setup; plan({ times: s.times.filter((_, i) => i !== Number(b.dataset.time)) }) },
+  addtime() { const s = state?.settings || setup, free = ['12:00', '18:00', '09:00', '21:00', '15:00', '07:00'].find(t => !s.times.includes(t)); if (free) plan({ times: [...s.times, free].sort() }) },
+  open(b) { const id = b.closest('li').dataset.id, v = state.videos.find(v => v.id === id); if (v.live) return window.open(`https://studio.youtube.com/video/${encodeURIComponent(v.yt)}/edit`, '_blank', 'noopener'); open = open === id ? '' : id; drawList() },
+  swap(b) { const id = b.closest('form').dataset.id, o = b.dataset.other; busyButton(b, () => act('swap', b.dataset.way === 'up' ? { first: id, second: o } : { first: o, second: id })) },
+  hold(b) { const id = b.closest('form').dataset.id, v = state.videos.find(v => v.id === id); open = ''; busyButton(b, () => act('edit', { id, fields: { hold: !v.hold } })) },
+  plan(b) { busyButton(b, () => act('edit', { id: b.closest('form').dataset.id, fields: { at: null } })) },
+  template: b => copied(b, TEMPLATE), copy: b => code && copied(b, code[b.dataset.part]),
+  share: b => copied(b, `${location.origin}${location.pathname}#agent=${home.id}.${home.key}`),
+  leave(b) { b.replaceWith(Object.assign(document.createElement('button'), { type: 'button', className: 'sure', textContent: 'Yes, disconnect. The agent keeps working' })) },
+  kids(b) { keep({ kids: Boolean(b.dataset.kids) }); oops(''); draw() },
+  back() { keep({ step: setup.step - 1 }); oops(''); draw() },
+  next() { if (setup.kids === undefined) return oops('Say whether your videos are made for kids.'); keep({ step: 3 }); oops(''); cheer(); draw() },
+  wrong() { if (guest) { guest = null; state = home && stored('agent-state') } else { home = null; state = null; store('agent', null); store('agent-state', null); keep({ step: 3 }); say('Set me up again, with the Google account that owns the right channel.') } drawn = ''; draw(); if (home) refresh() },
+  start(b) {
+    if (guest) { home = guest; guest = null; store('agent', home); draw(); return refresh() }
+    busyButton(b, async () => { const { folder, days, times, kids } = setup; await act('setup', { settings: { folder, days, times, kids, on: true, zone: Intl.DateTimeFormat().resolvedOptions().timeZone }, aiKey: stored('ai-key') || '' }); cheer() })
+  },
 }
-function addVideos(list) {
-  let first = null
-  for (const f of list) {
-    const waiting = jobs.find(j => !j.video_id && !files.has(j.id) && j.file === f.name && (j.bytes === f.size || !j.session))
-    const last = stored('last') || {}
-    const j = waiting || {
-      ...structuredClone(BLANK), ...last, playlists: (last.playlists || []).filter(p => options.playlists.some(o => o[0] === p)),
-      publishAt: nextTime(), id: crypto.randomUUID(), file: f.name, bytes: f.size, title: f.name.replace(/\.[^.]*$/, '').slice(0, 100),
-    }
-    files.set(j.id, f)
-    if (!waiting) jobs.push(j)
-    change(j, { note: '', retryAt: 0, bytes: f.size })
-    if (waiting) redraw(j)
-    if (canEdit(j)) first ||= j
-  }
-  if (first) expand(first)
-  pump()
-}
-
-async function queue(list) {
-  if (!signedIn()) await signIn()
-  let first = null
-  for (const j of list.filter(isDraft)) {
-    const problems = j.video_id ? [] : check(j, files)
-    if (problems.length) { change(j, { note: problems.join(' ') }); first ||= j; continue }
-    if (!j.video_id) store('last', Object.fromEntries(REMEMBER.map(k => [k, j[k]])))
-    forget(j)
-    change(j, { status: 'queued', session: '', note: '', tries: 0, retryAt: 0, sent: 0 })
-  }
-  expand(first || jobs.find(canEdit))
-  if (first) $('job-' + first.id).scrollIntoView({ block: 'nearest' })
-  pump()
-}
-
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-do]')
-  if (!b) return
-  const li = b.closest('.job'), j = find(li.id.slice(4)), what = b.dataset.do, s = ai.get(j.id)
-  if (what === 'edit') return expand(j, li.querySelector('form').hidden)
-  if (what === 'remove' && !confirm(`Remove "${j.title}" from this list? The video file stays where it is${j.video_id ? ', and so does the video on YouTube' : ''}.`)) return
-  const thumbnail = t => { change(j, { thumbnail: t, note: '' }); redraw(j) }
-  press(b, async () => {
-    if (what === 'queue') await queue([j])
-    if (what === 'cancel') cancel(j)
-    if (what === 'remove') { forget(j); jobs = jobs.filter(o => o !== j); files.delete(j.id); store('jobs', jobs); draw() }
-    if (what === 'write') await write(j)
-    if (what === 'again') await write(j, [b.dataset.part])
-    if (what === 'undo') { fill(j, s.before); s.before = null; s.say = 'Put back what you had.'; showAi(j) }
-    if (what === 'idea') fill(j, { title: b.textContent })
-    if (what === 'savekey') {
-      const key = li.querySelector('[data-key]').value.trim()
-      if (!key) throw Error('Paste your key first.')
-      store('ai-key', key); await write(j)
-    }
-    if (what === 'newkey') { ai.set(j.id, { ...s, needsKey: true }); showAi(j); li.querySelector('[data-key]').focus() }
-    if (what === 'frame') thumbnail(await grab(li.querySelector('.player')))
-    if (what === 'pickframe') thumbnail(s.frames[b.dataset.frame])
-    if (what === 'nothumb') thumbnail(null)
-    if (what === 'thumbnail') { const [f] = await pick('image/png,image/jpeg'); if (f) thumbnail(keep(f)) }
-    if (what === 'captions') { const [f] = await pick('.srt,.vtt,.sbv,.sub,.ttml'); if (f) { change(j, { captions: [...j.captions, { ...keep(f), language: '', name: '' }] }); redraw(j) } }
-    if (what === 'translate') { change(j, { translations: [...j.translations, { language: '', title: '', description: '' }] }); redraw(j) }
-    if (what === 'drop') { const f = b.closest('form'); b.closest('.extra').remove(); change(j, values(f)); redraw(j) }
-    if (what === 'copy') for (const o of jobs.filter(o => canEdit(o) && o !== j)) { change(o, structuredClone(Object.fromEntries(SETTINGS.map(k => [k, j[k]])))); redraw(o) }
-  }).then(() => { if (jobs.includes(j)) showAi(j) })
+  const did = e.target.closest('[data-did]'), b = e.target.closest('[data-do]')
+  did?.closest('li').classList.add('did')
+  if (e.target.closest('.sure')) { for (const k of ['agent', 'agent-state', 'agent-pics', 'agent-setup']) store(k, null); return location.reload() }
+  if (b && !b.disabled) DO[b.dataset.do](b)
+  else if (e.target === $('settings')) $('settings').close()
 })
-
-$('gap').value = gap()
-$('gap').onchange = $('first').onchange = () => {
-  if (!$('first').value) return
-  store('gap', $('gap').value)
-  jobs.filter(j => canEdit(j) && j.privacy === 'schedule').forEach((j, i) => {
-    const d = new Date($('first').value)
-    d.setHours(d.getHours() + i * gap())
-    fill(j, { publishAt: d.toISOString() })
-  })
-}
-$('all').onclick = e => press(e.target, () => queue(jobs))
-$('write-all').onclick = e => press(e.target, async () => {
-  const list = jobs.filter(canEdit)
-  if (!stored('ai-key')) expand(list[0]) // asks for the key there
-  for (const j of stored('ai-key') ? list : list.slice(0, 1)) await write(j)
+document.addEventListener('change', e => { if (e.target.dataset.time !== undefined && e.target.value) { const s = state?.settings || setup; plan({ times: [...new Set(s.times.map((t, i) => i === Number(e.target.dataset.time) ? e.target.value : t))].sort() }) } })
+document.addEventListener('submit', e => {
+  const f = e.target, button = e.submitter || f.querySelector('.main')
+  if (f.method === 'dialog') return
+  e.preventDefault()
+  if (f.dataset.step) return SUBMIT[f.dataset.step](f, button)
+  if (f.id === 'composer') { const text = $('words').value.trim(); if (text) { $('words').value = ''; $('words').blur(); tell(text) } return }
+  const v = state.videos.find(v => v.id === f.dataset.id), g = f.elements, at = g.at.value && instant(g.at.value), fields = {}
+  if (g.title.value.trim() !== v.title) fields.title = g.title.value
+  if (g.description.value.trim() !== v.description) fields.description = g.description.value
+  if (g.tags.value.trim() !== (v.tags || []).join(', ')) fields.tags = g.tags.value
+  if (at && g.at.value !== (v.at ? wall(v.at) : '')) fields.at = at
+  if (!Object.keys(fields).length) { open = ''; return drawList() }
+  busyButton(button, async () => { await act('edit', { id: v.id, fields }); open = ''; draw(); cheer() })
 })
-$('add').onclick = $('drop').onclick = e => press(e.currentTarget, async () => addVideos(await pick('video/*', true)))
-addEventListener('dragover', e => e.preventDefault())
-addEventListener('drop', e => { e.preventDefault(); if (!$('planner').hidden) addVideos([...e.dataTransfer.files].filter(f => f.type.startsWith('video/'))) })
-$('connect').onclick = $('resume').lastChild.onclick = e => press(e.target, () => signIn())
-$('switch').onclick = e => press(e.target, async () => {
-  if (jobs.some(isActive)) throw Error('Let the uploads finish, or cancel them, before switching channel.')
-  await signIn('select_account')
-})
+$('words').addEventListener('focus', () => $('talk').classList.remove('idle'))
+$('words').addEventListener('blur', () => setTimeout(() => $('talk').classList.add('idle'), 200))
 
-addEventListener('online', () => { for (const j of jobs) j.retryAt = 0; pump() })
-addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); pump() } })
-addEventListener('beforeunload', e => { if (jobs.some(j => isActive(j) && (files.has(j.id) || j.video_id))) e.preventDefault() })
-
-// Two open tabs would overwrite each other's list, so only the first one works.
-navigator.locks.request('youtube-scheduler', { ifAvailable: true }, lock => {
-  if (!lock) return complain('The scheduler is already open in another tab. Close that one and reload this page.')
+// A link made with "Copy link for my phone" brings the agent along.
+async function arrive() {
+  const m = location.hash.match(/^#agent=([\w-]{20,})\.(\w{20,})$/)
+  if (m) {
+    history.replaceState(null, '', location.pathname)
+    const at = { id: m[1], key: m[2] }
+    if (home?.id !== at.id || home?.key !== at.key) try { state = await agent('state', {}, at); guest = at } catch (e) { oops(e.message) }
+  }
   draw()
-  setInterval(() => { pump(); if (options) askToSignIn() }, 5000)
-  return new Promise(() => {}) // held until the tab closes
-})
+  if (!guest) refresh()
+}
+arrive()
 </script>
+</body>
 </html>
